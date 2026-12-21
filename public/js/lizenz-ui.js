@@ -2,7 +2,7 @@
  *
  * Grundsatz: Die Lizenz darf niemanden von Hilfe oder von den eigenen Daten trennen.
  * IMMER frei – auch nach der Testphase:
- *   alle eigenen Einträge lesen, bearbeiten und löschen · Hilfe & Sicherheit · Krisenprüfung im Begleiter ·
+ *   alle eigenen Einträge lesen, bearbeiten und löschen · Hilfe & Sicherheit ·
  *   Ruhe finden · Befinden · Kleine Schritte · Tagesgedanke und Lieblingsgedanken · Profil ·
  *   Code-Sperre, Sicherung, Wiederherstellung, Löschen · Updates
  * Nach der Testphase nur mit Vollversion (Liste GESPERRT unten, leicht änderbar):
@@ -14,9 +14,12 @@
  */
 (function (root) {
   "use strict";
-  // Kauflink: vor der Veröffentlichung eintragen (z. B. Produktseite des Shops). Leer = kein Kaufknopf.
-  const KAUF_URL = "";
-  const PREIS = "49 €";
+  // PayPal Hosted Button. Die Zahlung wird über PayPal abgewickelt; Lizenzschlüssel werden
+  // nach bestätigtem Zahlungseingang zunächst manuell erstellt und versendet.
+  const PAYPAL_CLIENT_ID = "BAAkgym5c6XWw76kO9mekEz22E2UZaX2_2pl9T-Qz1-EhQSIfKEage5ncDSYEKUNy3nxBOAd06fabUzYbw";
+  const PAYPAL_BUTTON_ID = "8888489BXXLXW";
+  const PREIS = "49,00 €";
+  let paypalLadevorgang = null, paypalGerendert = false;
   const GESPERRT = ["tagebuchNeu", "rueckblickNeu", "wochenGedanke", "begleiter"];
   const NAMEN = { tagebuchNeu: "Neue Tagebucheinträge", rueckblickNeu: "Neue Tagesrückblicke", wochenGedanke: "Neue Wochen-Gedanken", begleiter: "Gespräche mit dem Begleiter" };
 
@@ -62,7 +65,7 @@
     const p = $("#lizenzPanel");
     if (p) { p.scrollIntoView({ block: "start" }); const f = $("#lizenzEingabe"); if (f && !f.closest(".hidden")) f.focus({ preventScroll: true }); else p.focus({ preventScroll: true }); }
   }
-  /** Antwort des Begleiters nach der Testphase (die Krisenprüfung läuft vorher trotzdem). */
+  /** Antwort des Begleiters nach der Testphase (ohne automatische Krisenerkennung). */
   function begleiterAntwort() {
     return {
       text: "Deine Testphase ist vorbei, deshalb kann ich dir gerade nicht wie gewohnt antworten. " +
@@ -74,7 +77,7 @@
 
   function datum(iso) { const [j, m, t] = iso.split("-"); return t + "." + m + "." + j; }
   function anzeigen() {
-    const pill = $("#lizenzPill"), status = $("#lizenzStatusText"), form = $("#lizenzForm"), voll = $("#lizenzVoll"), banner = $("#lizenzHinweis"), kauf = $("#lizenzKauf");
+    const pill = $("#lizenzPill"), status = $("#lizenzStatusText"), form = $("#lizenzForm"), voll = $("#lizenzVoll"), banner = $("#lizenzHinweis"), kauf = $("#paypal-button-container");
     if (pill) pill.textContent = zustand.art === "voll" ? "Vollversion" : zustand.art === "test" ? "Testphase · " + (zustand.restTage === 1 ? "letzter Tag" : "noch " + zustand.restTage + " Tage") : "Testphase beendet";
     if (status) {
       if (zustand.art === "voll") status.textContent = "Vollversion freigeschaltet. Danke, dass du LIFE unterstützt.";
@@ -87,11 +90,40 @@
       if (zustand.art === "voll") { $("#lizenzNummer").textContent = zustand.lizenz.lizenznummer; $("#lizenzDatum").textContent = datum(zustand.lizenz.kaufdatum); }
     }
     if (kauf) {
-      const zeigen = !!KAUF_URL && zustand.art !== "voll";
+      const zeigen = zustand.art === "abgelaufen";
       kauf.classList.toggle("hidden", !zeigen);
-      if (zeigen) kauf.href = KAUF_URL;
+      if (zeigen) paypalButtonLaden();
     }
     if (banner) banner.classList.toggle("hidden", zustand.art !== "abgelaufen");
+  }
+
+
+  function paypalButtonLaden() {
+    const container = $("#paypal-button-container");
+    if (!container || paypalGerendert) return;
+    if (window.paypal && typeof window.paypal.HostedButtons === "function") {
+      try { window.paypal.HostedButtons({ hostedButtonId: PAYPAL_BUTTON_ID }).render("#paypal-button-container"); paypalGerendert = true; }
+      catch (fehler) { container.textContent = "Der PayPal-Button konnte nicht geladen werden. Bitte lade die Seite erneut oder versuche es später."; }
+      return;
+    }
+    if (!paypalLadevorgang) {
+      paypalLadevorgang = new Promise((resolve, reject) => {
+        const script = document.createElement("script");
+        script.src = "https://www.paypal.com/sdk/js?client-id=" + encodeURIComponent(PAYPAL_CLIENT_ID) + "&components=hosted-buttons&disable-funding=venmo&currency=EUR";
+        script.async = true;
+        script.onload = resolve;
+        script.onerror = reject;
+        document.head.appendChild(script);
+      });
+    }
+    paypalLadevorgang.then(() => {
+      if (!window.paypal || typeof window.paypal.HostedButtons !== "function") throw new Error("PayPal SDK nicht verfügbar");
+      window.paypal.HostedButtons({ hostedButtonId: PAYPAL_BUTTON_ID }).render("#paypal-button-container");
+      paypalGerendert = true;
+    }).catch(() => {
+      container.textContent = "PayPal ist gerade nicht erreichbar. Bitte prüfe deine Internetverbindung und lade LIFE erneut.";
+      paypalLadevorgang = null;
+    });
   }
 
   async function freischalten() {

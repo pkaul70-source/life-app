@@ -18,7 +18,7 @@
 (function (root) {
   "use strict";
   // Öffentlicher Prüfschlüssel (P-256, unkomprimierter Punkt, Base64). Erzeugt mit 05_Lizenz-Werkzeug.
-  const PRUEFSCHLUESSEL = "BBl2HKu8sq9NYc+/fXd8ZRBi5coy9poLPApxyGZ4k/ijqAmNwyT1R3rVx4V/hKeORbHZNBdH9g5mUkEmiX2uIjs=";
+  const PRUEFSCHLUESSEL = "BPBUTk+ulqh7ePcYS9Y2K7xTkH/9NKsUoL6g2ApF8pNFPJEpqQrMwzXfVElq5A9cCsjotZS0opM4YdL/6lmgGFw=";
   const TESTTAGE = 3;
   const PRODUKT = 1;
   const TAG_MS = 86400000;
