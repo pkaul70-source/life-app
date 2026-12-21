@@ -9,11 +9,13 @@
  * tests/pwa-pruefen.js prüft, dass alle Dateien der App in DATEIEN stehen.
  */
 "use strict";
-const VERSION = "1.0.4";
+const VERSION = "1.0.5";
 const CACHE = "life-" + VERSION;
 const DATEIEN = [
   "./",
   "./index.html",
+  "./kaufen.html",
+  "./js/kaufen.js",
   "./manifest.webmanifest",
   "./css/app.css",
   "./js/inhalte.js",
@@ -72,7 +74,7 @@ self.addEventListener("fetch", (e) => {
   e.respondWith((async () => {
     const cache = await caches.open(CACHE);
     // Seitenaufrufe: immer die gespeicherte App-Seite (funktioniert offline, auch mit #anker oder ?parametern)
-    if (req.mode === "navigate") {
+    if (req.mode === "navigate" && !url.pathname.endsWith("/kaufen.html")) { // kaufen.html ist eine eigene Seite und wird unten normal ausgeliefert
       return (await cache.match("./index.html")) || fetch(req);
     }
     const treffer = await cache.match(req, { ignoreSearch: true });

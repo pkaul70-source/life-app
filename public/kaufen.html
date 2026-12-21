@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- Eigene Seite nur für den PayPal-Kauf. PayPal braucht Inline-Skripte und -Stile; das wird NUR hier erlaubt,
+     damit die eigentliche App (index.html, mit den Tagebuchdaten) ihre strenge Sicherheitsrichtlinie behält.
+     Diese Seite lädt keine App-Skripte und liest keine Daten. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://www.paypal.com 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://www.paypalobjects.com https://www.paypal.com; connect-src https://www.paypal.com; frame-src https://www.paypal.com; form-action https://www.paypal.com; base-uri 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>LIFE – Vollversion kaufen</title>
+<link rel="stylesheet" href="css/app.css">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+</head>
+<body class="kaufseite">
+<main id="main">
+ <section class="panel">
+  <h1>LIFE – Vollversion</h1>
+  <p><b>49,00 € einmalig.</b> Kein Abonnement.</p>
+  <p>So geht es weiter: Nach dem Kauf prüft Kaul Digital den Zahlungseingang. Danach bekommst du deinen persönlichen Lizenzschlüssel per E-Mail. Den fügst du in LIFE unter <b>„Deine Lizenz“</b> ein.</p>
+  <p class="muted">Die Zahlung läuft komplett über PayPal. LIFE selbst sieht keine Zahlungsdaten, und deine Einträge bleiben auf deinem Gerät.</p>
+  <div id="paypal-button-container" class="mt10" aria-label="Mit PayPal für 49,00 Euro bezahlen"><p class="muted" id="kaufStatus">PayPal wird geladen …</p></div>
+  <p class="mt10"><a href="./">← Zurück zu LIFE</a></p>
+ </section>
+</main>
+<script src="js/kaufen.js"></script>
+</body>
+</html>

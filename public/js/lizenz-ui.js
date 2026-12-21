@@ -14,12 +14,10 @@
  */
 (function (root) {
   "use strict";
-  // PayPal Hosted Button. Die Zahlung wird über PayPal abgewickelt; Lizenzschlüssel werden
-  // nach bestätigtem Zahlungseingang zunächst manuell erstellt und versendet.
-  const PAYPAL_CLIENT_ID = "BAAkgym5c6XWw76kO9mekEz22E2UZaX2_2pl9T-Qz1-EhQSIfKEage5ncDSYEKUNy3nxBOAd06fabUzYbw";
-  const PAYPAL_BUTTON_ID = "8888489BXXLXW";
+  // PayPal Hosted Button: liegt ab 1.0.5 auf kaufen.html (js/kaufen.js, Werte unverändert). Die Zahlung läuft über PayPal;
+  // Lizenzschlüssel werden nach bestätigtem Zahlungseingang erstellt und versendet. Ein Klick schaltet nichts frei.
   const PREIS = "49,00 €";
-  let paypalLadevorgang = null, paypalGerendert = false;
+  let paypalGerendert = false;
   const GESPERRT = ["tagebuchNeu", "rueckblickNeu", "wochenGedanke", "begleiter"];
   const NAMEN = { tagebuchNeu: "Neue Tagebucheinträge", rueckblickNeu: "Neue Tagesrückblicke", wochenGedanke: "Neue Wochen-Gedanken", begleiter: "Gespräche mit dem Begleiter" };
 
@@ -98,32 +96,19 @@
   }
 
 
+  /* Ab 1.0.5: Der PayPal-Knopf liegt auf der eigenen Seite kaufen.html (eigene, gelockerte Sicherheitsrichtlinie).
+   * Hier in der App nur ein Link dorthin – so bleibt die strenge CSP der App unverändert. */
   function paypalButtonLaden() {
     const container = $("#paypal-button-container");
     if (!container || paypalGerendert) return;
-    if (window.paypal && typeof window.paypal.HostedButtons === "function") {
-      try { window.paypal.HostedButtons({ hostedButtonId: PAYPAL_BUTTON_ID }).render("#paypal-button-container"); paypalGerendert = true; }
-      catch (fehler) { container.textContent = "Der PayPal-Button konnte nicht geladen werden. Bitte lade die Seite erneut oder versuche es später."; }
-      return;
-    }
-    if (!paypalLadevorgang) {
-      paypalLadevorgang = new Promise((resolve, reject) => {
-        const script = document.createElement("script");
-        script.src = "https://www.paypal.com/sdk/js?client-id=" + encodeURIComponent(PAYPAL_CLIENT_ID) + "&components=hosted-buttons&disable-funding=venmo&currency=EUR";
-        script.async = true;
-        script.onload = resolve;
-        script.onerror = reject;
-        document.head.appendChild(script);
-      });
-    }
-    paypalLadevorgang.then(() => {
-      if (!window.paypal || typeof window.paypal.HostedButtons !== "function") throw new Error("PayPal SDK nicht verfügbar");
-      window.paypal.HostedButtons({ hostedButtonId: PAYPAL_BUTTON_ID }).render("#paypal-button-container");
-      paypalGerendert = true;
-    }).catch(() => {
-      container.textContent = "PayPal ist gerade nicht erreichbar. Bitte prüfe deine Internetverbindung und lade LIFE erneut.";
-      paypalLadevorgang = null;
-    });
+    const link = document.createElement("a");
+    link.className = "btn-link";
+    link.href = "kaufen.html";
+    link.target = "_blank";
+    link.rel = "noopener";
+    link.textContent = "Vollversion mit PayPal kaufen (" + PREIS + ")";
+    container.replaceChildren(link);
+    paypalGerendert = true;
   }
 
   async function freischalten() {
