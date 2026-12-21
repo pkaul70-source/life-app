@@ -1,0 +1,202 @@
+/* LIFE – Dein Begleiter · Gestaltung (Kaul Digital) */
+:root{--cream:#f5f1e8;--beige:#e8dfd1;--sage:#879783;--deep:#596b59;--brown:#756b5d;--ink:#303832;--muted:#5e6459;--white:#fff;--line:#e4e0d7;--shadow:0 12px 35px #30383212}
+*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font:16px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+button,input,textarea{font:inherit}button{cursor:pointer;border:0;border-radius:13px;padding:11px 16px;background:var(--deep);color:#fff;font-weight:650}button.secondary{background:#e8ede6;color:var(--deep)}button.ghost{background:transparent;color:var(--deep);border:1px solid var(--line)}button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #b2c5a9;outline-offset:2px}
+.app{display:grid;grid-template-columns:245px 1fr;min-height:100vh}.side{background:#fff;padding:26px 18px;border-right:1px solid var(--line);position:sticky;top:0;height:100vh}.brand{font-size:25px;font-weight:800;letter-spacing:-.8px}.brand span{color:var(--deep)}.tag{font-size:12px;color:var(--muted);margin:2px 0 30px}.nav{display:grid;gap:7px}.nav button{background:transparent;color:#4b554b;text-align:left;font-weight:550;padding:12px}.nav button.active,.nav button:hover{background:#edf1eb;color:var(--deep)}.side-note{position:absolute;bottom:22px;left:20px;right:20px;font-size:12px;color:var(--muted)}
+main{max-width:1120px;width:100%;margin:auto;padding:38px 42px 70px}.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:25px}.eyebrow{font-size:12px;text-transform:uppercase;letter-spacing:1.4px;color:var(--deep);font-weight:750}.h1{font-size:clamp(28px,4vw,40px);line-height:1.15;letter-spacing:-1.3px;margin:5px 0 8px}.sub{color:var(--muted);max-width:650px}.panel{background:#fff;border:1px solid var(--line);border-radius:22px;padding:24px;box-shadow:var(--shadow);margin:17px 0}.grid{display:grid;grid-template-columns:1.2fr .8fr;gap:17px}.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.tile{background:#fff;border:1px solid var(--line);border-radius:18px;padding:19px;text-align:left;color:var(--ink);box-shadow:none}.tile b{display:block;margin:7px 0 2px}.tile small{color:var(--muted)}.emoji{font-size:25px}.moods{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}.mood{background:#f8f7f3;color:var(--ink);border:1px solid var(--line);padding:13px 8px}.mood.selected{background:#eaf0e7;border:2px solid var(--sage)}.mood span{display:block;font-size:24px}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.muted{color:var(--muted);font-size:13px}.field{width:100%;padding:13px 14px;border:1px solid var(--line);border-radius:13px;background:#fff;color:var(--ink)}textarea.field{min-height:125px;resize:vertical}.entry{padding:14px 0;border-bottom:1px solid var(--line)}.entry:last-child{border:0}.chat{height:340px;overflow:auto;background:#faf9f5;border:1px solid var(--line);border-radius:16px;padding:14px}.bubble{max-width:85%;padding:12px 14px;border-radius:16px;margin:8px 0;white-space:pre-wrap}.bot{background:#eaf0e7;border-bottom-left-radius:4px}.user{background:#e8dfd1;margin-left:auto;border-bottom-right-radius:4px}.pill{display:inline-block;background:#edf1eb;color:var(--deep);padding:5px 10px;border-radius:99px;font-size:12px;font-weight:700}.task{display:flex;gap:10px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line)}.task input{margin-top:5px;accent-color:var(--deep)}.notice{background:#f7f1e9;border-left:4px solid #b28b60;padding:13px 15px;border-radius:10px;font-size:13px}.hidden{display:none!important}.breath{width:150px;height:150px;border-radius:50%;background:#dce7d8;margin:22px auto;display:grid;place-items:center;color:var(--deep);font-size:19px;font-weight:750;transition:transform 4s ease}.breath.go{transform:scale(1.25)}footer{font-size:12px;color:var(--muted);margin-top:30px}
+@media(max-width:760px){.app{display:block}.side{height:auto;position:relative;padding:15px 16px;border-right:0;border-bottom:1px solid var(--line)}.tag{margin-bottom:12px}.nav{display:flex;overflow:auto;padding-bottom:4px}.nav button{white-space:nowrap;padding:9px 11px;font-size:13px}.side-note{display:none}main{padding:24px 16px 50px}.grid{grid-template-columns:1fr}.moods{grid-template-columns:repeat(2,1fr)}.panel{padding:18px}.top{align-items:flex-start}}
+
+.daily-thought{position:relative;overflow:hidden;background:linear-gradient(135deg,#e8eee4 0%,#f4f0e7 100%);border:1px solid #d8e2d3;border-radius:22px;padding:26px 28px;margin:18px 0 20px;box-shadow:var(--shadow)}
+.daily-thought:after{content:'“';position:absolute;right:18px;top:-30px;font-family:Georgia,serif;font-size:150px;line-height:1;color:#596b5918;pointer-events:none}
+.daily-thought .daily-label{font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:var(--deep);font-weight:800}
+.daily-thought blockquote{position:relative;z-index:1;margin:10px 0 8px;font-family:Georgia,serif;font-size:clamp(21px,3vw,29px);line-height:1.35;color:#354337;max-width:780px}
+.daily-thought .daily-date{font-size:12px;color:var(--muted)}
+@media(max-width:760px){.daily-thought{padding:21px}}
+
+
+.mediterranean-hero{position:relative;min-height:255px;border-radius:22px;overflow:hidden;margin:18px 0 20px;background:#d9e3dc}
+.mediterranean-hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.mediterranean-hero:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#18251fd0 0%,#18251fb0 45%,#18251f40 75%,transparent 100%)}
+.mediterranean-copy{position:relative;z-index:1;max-width:510px;padding:32px;color:#fff;text-shadow:0 1px 5px #0005}
+.mediterranean-copy .eyebrow{color:#f5ead7}
+.mediterranean-copy h2{font-family:Georgia,serif;font-size:clamp(24px,3vw,34px);line-height:1.2;margin:8px 0}
+.mediterranean-copy p{margin:0;color:#fff;font-size:14px}
+.photo-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:17px 0 20px}
+.photo-card{overflow:hidden;border-radius:17px;background:#fff;border:1px solid var(--line);box-shadow:var(--shadow)}
+.photo-card img{display:block;width:100%;height:145px;object-fit:cover}
+.photo-card div{padding:10px 12px;font-size:13px;font-weight:650;color:var(--deep)}
+@media(max-width:760px){.mediterranean-hero{min-height:230px}.mediterranean-copy{padding:24px}.photo-strip{grid-template-columns:1fr 1fr}.photo-card img{height:120px}.photo-card:last-child{display:none}}
+
+
+.section-photo{display:grid;grid-template-columns:minmax(110px,190px) 1fr;gap:15px;align-items:center;margin:15px 0 19px;padding:10px;border:1px solid var(--line);border-radius:18px;background:#f7f5ef;box-shadow:var(--shadow)}
+.section-photo img{width:100%;height:118px;object-fit:cover;border-radius:12px;display:block}
+.section-photo strong{display:block;color:var(--deep);font-family:Georgia,serif;font-size:18px;font-weight:600;margin-bottom:5px}
+.section-photo span{display:block;color:var(--muted);font-size:13px;line-height:1.45}
+@media(max-width:600px){.section-photo{grid-template-columns:104px 1fr;gap:11px}.section-photo img{height:94px}.section-photo strong{font-size:16px}}
+
+
+.small-things{background:linear-gradient(145deg,#fbf8f0,#f0eee3);border:1px solid #e6dfd0}
+.small-things h2{font-family:Georgia,serif;font-size:clamp(23px,3vw,30px);line-height:1.2;color:#435344}
+.little-moments{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:17px}
+.little-moment{background:rgba(255,255,255,.72);border:1px solid #e9e3d8;border-radius:14px;padding:13px;display:grid;grid-template-columns:30px 1fr;column-gap:9px;align-items:start}
+.little-moment>span{font-size:23px;grid-row:span 2}
+.little-moment b{font-size:14px;color:#465548;line-height:1.35}
+.little-moment small{font-size:12px;color:var(--muted);line-height:1.4;margin-top:4px}
+.small-things-note{margin:17px 0 0;padding-top:13px;border-top:1px solid #e6dfd0;color:#596b59;font-size:13px;line-height:1.55}
+.weekly-summary{background:#f5f3ec;border-radius:14px;padding:15px;margin:12px 0 18px;line-height:1.55;color:#4d594d}
+.weekly-summary .week-line{padding:7px 0;border-bottom:1px solid #e5e1d7}
+.weekly-summary .week-line:last-child{border-bottom:0}
+.weekly-saved{margin-top:12px}
+.weekly-saved .entry{background:#f8f6f0}
+@media(max-width:600px){.little-moments{grid-template-columns:1fr}.little-moment{padding:12px}}
+
+/* Phase 1 – Sicherheit */
+.help-fab{position:fixed;top:14px;right:16px;z-index:50;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:10px 16px;border-radius:99px;background:#756b5d;color:#fff;font-weight:700;text-decoration:none;box-shadow:0 6px 18px #30383230}
+.help-fab:hover,.help-fab:focus-visible{background:#5f564a;outline:3px solid #b2c5a9;outline-offset:2px}
+@media(max-width:760px){.help-fab{top:auto;bottom:16px;right:14px}main{padding-bottom:90px}}
+.safety-actions{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.btn-call{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 16px;border-radius:13px;font-weight:700;text-decoration:none}
+.call-urgent{background:#8c5148;color:#fff}.call-urgent:hover{background:#74423a}
+.call-calm{background:#596b59;color:#fff}.call-calm:hover{background:#4a5a4a}
+.call-big{font-size:20px;padding:14px 26px}.call-small{min-height:40px;font-size:14px}
+button.call-urgent,button.call-calm{border:0}
+.safety-card{max-width:96%;background:#fbf6ee;border:1px solid #e4d3bd;white-space:normal}
+.safety-card p{margin:0 0 8px}.safety-card ul{margin:8px 0 0;padding-left:20px}
+.safety-card button:disabled{opacity:.55;cursor:default}
+.safety-detail{border-top:1px solid #e4d3bd;margin-top:10px;padding-top:10px}
+.safety-block{margin:10px 0}
+.safety-weblink{color:#596b59;font-weight:650}
+.safety-hint{font-size:13px;color:#5f564a;margin:4px 0 8px;padding-left:4px}
+.safety-notice{background:#fbf6ee;border:1px solid #e4d3bd;border-left:4px solid #756b5d;border-radius:14px;padding:14px 16px;margin:-6px 0 17px}
+.safety-notice p{margin:0}
+#moodSafety{margin-top:12px;background:#fbf6ee;border:1px solid #e4d3bd;border-radius:14px;padding:14px 16px}
+#moodSafety p{margin:0}
+.help-urgent{border-left:5px solid #8c5148}
+.chat.chat-tall{height:min(72vh,640px)}
+
+/* Phase 2 – Hilfsklassen statt Inline-Styles */
+.between{justify-content:space-between}
+.m0{margin:0}.mb5{margin:0 0 5px}.mt7{margin-top:7px}.mt8{margin-top:8px}.mt10{margin-top:10px}.mt12{margin-top:12px}
+.lbl-gap{display:block;margin-top:13px}
+.grow{flex:1;min-width:180px}.grow-wide{flex:1;min-width:220px}
+.center{text-align:center}.h2-small{font-size:22px}
+.quote-actions{margin-top:15px;position:relative;z-index:1}
+.task .done{text-decoration:line-through;color:var(--muted)}
+.task-remove{margin-left:auto;padding:5px 9px}
+.section-photo img,.photo-card img,.mediterranean-hero img{background:#e8dfd1}
+
+/* Dialog und Meldungen */
+dialog.life-dialog{border:0;border-radius:20px;padding:24px;max-width:min(440px,92vw);background:#fff;color:var(--ink);box-shadow:0 20px 60px #30383240}
+dialog.life-dialog::backdrop{background:#30383266}
+dialog.life-dialog p{margin:0 0 18px}
+dialog.life-dialog .row{justify-content:flex-end}
+button.danger{background:#8c5148}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:60;background:#303832;color:#fff;padding:12px 18px;border-radius:12px;box-shadow:var(--shadow);font-size:14px;max-width:90vw}
+@media(max-width:760px){.toast{bottom:76px}}
+@media(min-width:761px){main{padding-top:64px}}
+/* Phase 3: Datenschutz, Sperrbildschirm, Sicherung */
+body.gesperrt .app,body.gesperrt footer,body.gesperrt .help-fab{visibility:hidden}
+input.field,select.field{min-height:0}
+select{font:inherit}
+select:focus-visible,label.file-btn:focus-within{outline:3px solid #b2c5a9;outline-offset:2px}
+.lock{position:fixed;inset:0;z-index:50;overflow:auto;background:var(--cream);display:flex;justify-content:center;align-items:flex-start;padding:8vh 18px 40px}
+.lock-card{width:min(460px,100%)}
+.lock-card .brand{margin-bottom:18px}
+.lock-card .panel{margin-top:16px}
+.lock-help-btn{margin-top:16px;width:100%;text-align:center}
+#lockHelp{margin-top:12px}
+.form-status{min-height:1.4em;margin:8px 0}
+.notice-warn{margin:0 0 16px;border-left-color:#8c5148}
+.schutz-hinweis{margin-bottom:20px}
+.priv-line{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.priv-line:last-child{border-bottom:0}
+.priv-line b.ok{color:var(--deep)}
+.priv-line b.warn{color:#8c5148}
+.auto-select{max-width:260px;display:block;margin-top:7px}
+.danger-zone{border:1px solid #d9c2bd}
+label.file-btn{display:inline-block;cursor:pointer;border-radius:13px;padding:11px 16px;background:var(--deep);color:#fff;font-weight:650}
+.visually-hidden{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.noscript{margin:30px auto;max-width:560px}
+#privacy h3{font-size:15px;margin:16px 0 4px}
+/* Phase 4: Funktionen */
+.text-pre{white-space:pre-wrap;overflow-wrap:anywhere}
+.entry-edit textarea{min-height:140px}
+.breath-types{justify-content:center;margin-top:12px}
+.breath-types button[aria-pressed="true"]{background:#eaf0e7;border:2px solid var(--sage);color:var(--ink)}
+.sense-step{min-height:3em;font-size:17px;line-height:1.55}
+ul.mood-week{list-style:none;padding:0;margin:10px 0 8px;display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+ul.mood-week li{background:#fff;border:1px solid var(--line);border-radius:10px;padding:7px 4px;text-align:center;font-size:12px;display:flex;flex-direction:column;gap:3px}
+ul.mood-week li b{font-size:11.5px;font-weight:650;overflow-wrap:anywhere}
+details summary{cursor:pointer;color:var(--deep);font-weight:650;padding:6px 0}
+@media(max-width:600px){ul.mood-week{grid-template-columns:repeat(4,1fr)}}
+@media (prefers-reduced-motion: reduce){.breath{transition:background-color .6s ease!important}.breath.go{transform:none;background:#c9dbc3}html{scroll-behavior:auto}}
+/* Phase 5: Angebot unter einer Antwort des Begleiters */
+.bubble-actions{margin:0 0 12px;max-width:82%}
+.bubble-actions button{min-height:44px}
+/* Phase 6: Design und Barrierefreiheit */
+/* Bedienflächen mindestens 44 px (WCAG 2.5.5) */
+button,label.file-btn,.btn-call,select.field{min-height:44px}
+.task{min-height:44px;align-items:center;cursor:pointer}
+.task input{width:22px;height:22px;margin:0;flex:0 0 auto}
+.task-remove{min-width:44px}
+summary{min-height:44px;display:flex;align-items:center}
+/* Warmes Braun als ruhiger Akzent */
+.pill{background:#efe9df;color:#5f564a}
+.notice{border-left-color:var(--brown)}
+.eyebrow{color:var(--deep)}
+/* Sprung zum Inhalt (nur bei Tastaturbedienung sichtbar) */
+.skip-link{position:fixed;left:12px;top:-80px;z-index:70;background:var(--ink);color:#fff;padding:12px 16px;border-radius:12px;font-weight:700;text-decoration:none}
+.skip-link:focus{top:12px;outline:3px solid #b2c5a9;outline-offset:2px}
+main:focus{outline:none}
+h1[tabindex="-1"]:focus,.herzstueck:focus{outline:none}
+.herzstueck:focus-visible{outline:3px solid #b2c5a9;outline-offset:3px}
+a:focus-visible,summary:focus-visible,.chat:focus-visible{outline:3px solid #b2c5a9;outline-offset:2px}
+/* Die vier Herzstücke */
+.herz{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:0 0 20px}
+.herz-karte{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;background:#fff;color:var(--ink);border:1px solid var(--line);border-top:4px solid var(--sage);border-radius:18px;padding:16px 16px 15px;box-shadow:var(--shadow);font-weight:400}
+.herz-karte:nth-child(odd){border-top-color:var(--brown)}
+.herz-karte:hover{background:#fbfaf6;border-color:#d6dccf}
+.herz-karte b{font-size:16px;color:var(--ink)}
+.herz-karte small{color:var(--muted);font-size:13px;line-height:1.4}
+.herz-symbol{font-size:24px;line-height:1;margin-bottom:6px}
+.herzstueck{border-top:4px solid var(--sage)}
+.small-things.herzstueck,.weekly-review.herzstueck{border-top-color:var(--brown)}
+@media(max-width:1000px){.herz{grid-template-columns:repeat(2,1fr)}}
+/* Untere Navigation auf dem Handy */
+.bottom-nav{display:none}
+@media(max-width:760px){
+ .side{position:sticky;top:0;z-index:40;display:flex;align-items:center;min-height:60px;padding:8px 112px 8px 16px}
+ .side .tag{display:none}
+ .brand{font-size:22px}
+ .help-fab{top:8px;bottom:auto;right:12px}
+ .side .nav{display:none}
+ body.menue-offen .side .nav{display:grid;position:fixed;left:10px;right:10px;bottom:calc(74px + env(safe-area-inset-bottom));z-index:45;background:#fff;border:1px solid var(--line);border-radius:18px;padding:10px;box-shadow:0 -8px 30px #30383226;max-height:70vh;overflow:auto;gap:2px}
+ body.menue-offen .side .nav button{font-size:15px;padding:12px 14px;white-space:normal}
+ .bottom-nav{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:45;background:#fff;border-top:1px solid var(--line);padding:4px 4px calc(4px + env(safe-area-inset-bottom));box-shadow:0 -4px 18px #3038320f}
+ .bottom-nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:58px;padding:4px 2px;background:transparent;color:#4b554b;font-size:12px;font-weight:600;border-radius:12px}
+ .bottom-nav button span{font-size:19px;line-height:1.1}
+ .bottom-nav button.active,.bottom-nav button[aria-expanded="true"]{background:#edf1eb;color:var(--deep);font-weight:750}
+ main{padding-bottom:110px}
+ .toast{bottom:calc(84px + env(safe-area-inset-bottom))}
+ .herz{grid-template-columns:repeat(2,1fr);gap:10px}
+ .herz-karte{padding:13px}
+ .herz-karte small{font-size:12.5px}
+}
+@media(max-width:360px){.herz{grid-template-columns:1fr}.bottom-nav button{font-size:11px}}
+/* Weniger Bewegung, wenn im System eingestellt */
+@media (prefers-reduced-motion: reduce){*,*:before,*:after{transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}}
+/* Hoher Kontrast (Windows) */
+@media (forced-colors: active){.bottom-nav button.active,.nav button.active{outline:2px solid CanvasText}.herz-karte{border:1px solid CanvasText}}
+.herzstueck,#chatInput{scroll-margin-top:16px}
+@media(max-width:760px){.herzstueck,#chatInput{scroll-margin-top:76px}}
+.pill{white-space:nowrap}
+/* Phase 7: Installation und Updates */
+.update-hinweis{position:fixed;left:50%;transform:translateX(-50%);bottom:24px;z-index:65;width:min(560px,calc(100vw - 24px));display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;justify-content:space-between;background:#fff;color:var(--ink);border:1px solid var(--line);border-left:5px solid var(--brown);border-radius:16px;padding:12px 14px;box-shadow:0 12px 35px #30383230}
+body.gesperrt .update-hinweis{display:none}
+@media(max-width:760px){.update-hinweis{bottom:calc(80px + env(safe-area-inset-bottom))}}
+/* Phase 8: Lizenz */
+.lizenz-feld{font-family:ui-monospace,"Cascadia Mono",Consolas,monospace;font-size:14px;letter-spacing:.3px;min-height:84px;text-transform:uppercase}
+.lizenz-hinweis{margin:0 0 17px}
+.btn-link{display:inline-flex;align-items:center;min-height:44px;margin-top:10px;padding:10px 16px;border-radius:13px;background:var(--brown);color:#fff;font-weight:700;text-decoration:none}
+.btn-link:hover{background:#5f564a}
+#lizenzVoll:focus{outline:none}

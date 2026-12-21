@@ -1,0 +1,9 @@
+# Niemals ins Repository:
+geheim/
+*.pem
+*.key
+ausgegeben.csv
+schluessel_*.csv
+tests/
+.claude/
+node_modules/

@@ -1,0 +1,37 @@
+# Veröffentlicht LIFE auf GitHub Pages.
+# Läuft bei jeder Änderung auf main und per Knopf ("Run workflow").
+# Veröffentlicht wird nur der Ordner public/ – den baust du vorher lokal mit "node bauen.js".
+name: LIFE veröffentlichen
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Sicherheitsprüfung (nichts Geheimes, keine Tests)
+        run: |
+          if [ -d public/tests ]; then echo "public/tests darf nicht veröffentlicht werden"; exit 1; fi
+          if grep -rIl -- "PRIVATE KEY" public; then echo "Privater Schlüssel gefunden – Abbruch"; exit 1; fi
+          test -f public/index.html && test -f public/sw.js && test -f public/manifest.webmanifest
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+      - id: deployment
+        uses: actions/deploy-pages@v4
