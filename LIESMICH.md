@@ -9,7 +9,7 @@ Dieser Ordner ist das **Veröffentlichungs-Repository** für LIFE. Er ist genaus
 | `.github/workflows/pages.yml` | Veröffentlicht `public/` bei jedem Hochladen auf GitHub Pages, mit einer zweiten Sicherheitsprüfung |
 | `.gitignore` | Sperrt geheime Dateien, Schlüssellisten und Tests für Git |
 
-**Stand 22.12.2026:** vorbereitet und lokal getestet. **Noch nichts hochgeladen**, kein GitHub-Repository angelegt, keine Subdomain eingerichtet.
+**Stand 22.12.2026:** online **zum Testen** unter https://pkaul70-source.github.io/life-app/ (Repository https://github.com/pkaul70-source/life-app, öffentlich, Pages über GitHub Actions). **Noch nicht bewerben.** Subdomain life.kaul-digital.com ist noch nicht eingerichtet (Schritt 3).
 
 ## ⚠ Vor dem ersten Hochladen
 
@@ -77,4 +77,11 @@ GitHub (US-Anbieter) sieht beim Abruf IP-Adressen und Browserkennung der Besuche
 - Schutz greift: Eine Datei mit privatem Schlüssel → Abbruch. Ungleiche Versionen → Abbruch.
 - `git add -n` würde nur Workflow, `.gitignore`, `bauen.js` und 32 App-Dateien aufnehmen.
 - Gebauter Stand im Browser (Unterordner wie bei github.io): Regression 32/32, Service Worker im richtigen Bereich, Manifest relativ, Tests nicht abrufbar (404).
-- **Nicht getestet:** echtes GitHub Pages, Subdomain und HTTPS, weil noch nichts hochgeladen ist.
+## Online getestet (22.12.2026, github.io)
+- Veröffentlichungslauf grün, inklusive Sicherheitsprüfung
+- HTTPS, alle 32 Dateien des Offline-Speichers abrufbar, `sw.js` richtig ausgeliefert (JavaScript), Manifest ok
+- `tests/` und das Lizenz-Werkzeug online nicht abrufbar (404)
+- Keine Abrufe fremder Server
+- Krisenablauf mit 112 und TelefonSeelsorge, Tagebuch speichern, Daten nach Neuladen erhalten, Handyansicht ok
+- **Nicht prüfbar:** Offline-Betrieb und Installation. Der Testbrowser der Claude-App kann auf fremden Seiten keinen Service Worker anmelden. Bitte auf einem echten Handy testen: installieren, Flugmodus an, LIFE öffnen.
+- **Nicht getestet:** Subdomain (noch nicht eingerichtet)
