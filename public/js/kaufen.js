@@ -12,6 +12,13 @@
 
   function fehler(text) { if (status) status.textContent = text; }
 
+  // Schutz gegen Einbetten in fremde Seiten (Clickjacking). GitHub Pages kann dafür keinen Header setzen,
+  // und frame-ancestors wirkt nicht in einer <meta>-CSP. Darum: in einem Rahmen keinen Bezahlknopf zeigen.
+  if (window.top !== window.self) {
+    fehler("Aus Sicherheitsgründen kann hier nur direkt gekauft werden. Bitte öffne die Kaufseite in einem eigenen Fenster.");
+    return;
+  }
+
   const script = document.createElement("script");
   script.src = "https://www.paypal.com/sdk/js?client-id=" + encodeURIComponent(PAYPAL_CLIENT_ID) + "&components=hosted-buttons&disable-funding=venmo&currency=EUR";
   script.async = true;
