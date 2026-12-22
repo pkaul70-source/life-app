@@ -2,7 +2,7 @@
  *
  * Grundsatz: Die Lizenz darf niemanden von Hilfe oder von den eigenen Daten trennen.
  * IMMER frei – auch nach der Testphase:
- *   alle eigenen Einträge lesen, bearbeiten und löschen · Hilfe & Sicherheit ·
+ *   alle eigenen Einträge lesen, bearbeiten und löschen · Hilfe & Sicherheit · Krisenprüfung im Begleiter ·
  *   Ruhe finden · Befinden · Kleine Schritte · Tagesgedanke und Lieblingsgedanken · Profil ·
  *   Code-Sperre, Sicherung, Wiederherstellung, Löschen · Updates
  * Nach der Testphase nur mit Vollversion (Liste GESPERRT unten, leicht änderbar):
@@ -63,7 +63,7 @@
     const p = $("#lizenzPanel");
     if (p) { p.scrollIntoView({ block: "start" }); const f = $("#lizenzEingabe"); if (f && !f.closest(".hidden")) f.focus({ preventScroll: true }); else p.focus({ preventScroll: true }); }
   }
-  /** Antwort des Begleiters nach der Testphase (ohne automatische Krisenerkennung). */
+  /** Antwort des Begleiters nach der Testphase (die Krisenprüfung läuft vorher trotzdem). */
   function begleiterAntwort() {
     return {
       text: "Deine Testphase ist vorbei, deshalb kann ich dir gerade nicht wie gewohnt antworten. " +

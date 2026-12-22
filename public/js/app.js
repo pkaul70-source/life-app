@@ -7,7 +7,7 @@
  * - Bedienung über data-action statt onclick (ermöglicht eine strenge Sicherheitsrichtlinie)
  * - Datenzugriff nur über LifeSpeicher, Datumsangaben im festen Format
  * - Rückfragen und Meldungen über LifeDialog statt confirm()/alert()
- * Benötigt: inhalte.js, speicher.js, dialog.js, sicherheit-texte.js, sicherheit-ui.js
+ * Benötigt: inhalte.js, speicher.js, dialog.js, sicherheit.js, sicherheit-texte.js, sicherheit-ui.js
  */
 /* Wird von js/start.js aufgerufen, sobald die Daten geladen bzw. entsperrt sind. */
 window.LifeAppStarten = function () {
@@ -308,7 +308,7 @@ window.LifeAppStarten = function () {
     if (a && a.modus) modusAnzeigen(a.modus);
     return a;
   }
-  // Der Begleiter antwortet ohne automatische Krisen- oder Textbewertung.
+  // Krisenlogik: siehe js/sicherheit.js (Prüfung) und js/sicherheit-ui.js (Anzeige). Sie läuft VOR dieser Funktion.
   function lizenzFrei() { return !root.LifeLizenzUI || root.LifeLizenzUI.darf("begleiter"); }
   function replyFor(text) { return lizenzFrei() ? antwortAnzeigen(gespraech.antwort(text, profile)) : root.LifeLizenzUI.begleiterAntwort(); }
   function sendChat() {

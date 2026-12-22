@@ -3,8 +3,8 @@
  * Keine künstliche Intelligenz: Der Begleiter erkennt Themen über Wortregeln und wählt Antworten
  * aus den Textvorräten in begleiter-texte.js. Ein kleines Gedächtnis pro Gespräch verhindert Wiederholungen.
  *
- * Der Begleiter arbeitet mit vorbereiteten Texten und einfachen Themenregeln.
- * Es gibt keine automatische Krisen- oder Textbewertung.
+ * WICHTIG: Die Krisenprüfung (sicherheit.js / sicherheit-ui.js) läuft IMMER VOR dieser Logik.
+ * Dieser Teil beantwortet nur Nachrichten, die die Sicherheitsprüfung durchgelassen hat.
  *
  * Gesprächsphasen je Thema: Ankommen (Einstieg + Frage) → Verstehen (Bestätigung + Frage)
  * → nach drei Antworten ein Abschluss-Satz mit einem passenden Angebot der App → weiter verstehen.
