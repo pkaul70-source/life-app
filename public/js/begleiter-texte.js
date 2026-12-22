@@ -370,7 +370,149 @@
     }
   };
 
+  /* Seit 2.0: Themen, für die es keine vorbereiteten Situationen gibt, die in freien Nachrichten aber oft vorkommen */
+  T.themen["Streit und Beziehungen"] = {
+    einstiege: [
+      "Streit mit jemandem, der einem etwas bedeutet, geht selten spurlos vorbei.",
+      "Wenn es zwischen zwei Menschen knirscht, nimmt man das oft den ganzen Tag mit.",
+      "Das tut weh, gerade wenn einem der andere nicht egal ist.",
+      "Sich nicht gehört zu fühlen, kann sehr einsam machen. Gut, dass du davon erzählst.",
+      "Solche Gespräche hallen nach. Wer recht hatte, braucht hier niemand zu entscheiden."
+    ],
+    nachfragen: [
+      "Was hat dich daran am meisten getroffen?",
+      "Was hättest du dir in dem Moment vom anderen gewünscht?",
+      "Ist es ein alter Punkt zwischen euch, oder kam es überraschend?",
+      "Was hast du gesagt, und was ist ungesagt geblieben?",
+      "Wie ist es dir danach gegangen?"
+    ],
+    zuhoeren: [
+      "Erzähl ruhig deine Seite. Hier musst du nicht ausgewogen sein.",
+      "Was davon geht dir gerade immer wieder durch den Kopf?",
+      "Magst du erzählen, wie es dazu gekommen ist?",
+      "Wut, Enttäuschung, Traurigkeit: Alles davon darf hier Platz haben."
+    ],
+    schritte: [
+      "Du könntest aufschreiben, was du sagen möchtest, ohne es abzuschicken. Magst du das probieren?",
+      "Manchmal hilft Abstand mehr als ein schnelles Gespräch. Wäre eine Nacht darüber schlafen gerade besser?",
+      "Ein kleiner Anfang könnte ein Satz sein, der mit „Mir war wichtig, dass …“ beginnt. Wie würde er bei dir weitergehen?",
+      "Du könntest heute etwas tun, das gar nichts mit dem Streit zu tun hat. Worauf hättest du ein wenig Lust?"
+    ],
+    abschluss: [
+      "Ob und wann du das Gespräch noch einmal suchst, bestimmst du. Vielleicht hilft es, die Gedanken vorher aufzuschreiben.",
+      "Beziehungen dürfen kompliziert sein. Im Tagebuch kannst du sagen, was gerade kein anderer hören soll.",
+      "Wenn dich jemand bedroht oder dir wehtut, musst du das nicht allein klären. Unter „Hilfe & Sicherheit“ stehen Menschen, die zuhören."
+    ],
+    angebot: { seite: "diary", text: "Ungesagtes aufschreiben" }
+  };
+  T.themen["Arbeit"] = {
+    einstiege: [
+      "Arbeit kann einen ganz schön mit nach Hause begleiten, auch wenn man längst Feierabend hat.",
+      "Das klingt nach einem Arbeitsalltag, der gerade viel von dir verlangt.",
+      "So viel Zeit, wie man mit Arbeit verbringt, ist es kein Wunder, wenn sie einem nachgeht.",
+      "Es ist anstrengend, wenn es dort nicht rundläuft. Das bleibt ja nicht im Büro oder in der Werkstatt.",
+      "Du bist mehr als deine Arbeit. Trotzdem darf sie dich beschäftigen."
+    ],
+    nachfragen: [
+      "Sind es eher die Aufgaben, die Menschen oder die Menge?",
+      "Was genau hängt dir von dort gerade nach?",
+      "Gibt es an deinem Arbeitstag einen Moment, der sich gut anfühlt?",
+      "Wie leicht fällt es dir, nach Feierabend wirklich aufzuhören?",
+      "Was müsste sich ändern, damit es ein kleines Stück leichter wird?"
+    ],
+    zuhoeren: [
+      "Lass ruhig alles raus, was sich dort angestaut hat.",
+      "Wie war denn der heutige Tag dort?",
+      "Was davon sieht dort niemand?",
+      "Seit wann fühlt es sich so an?"
+    ],
+    schritte: [
+      "Du könntest dir einen kleinen Feierabend-Moment aussuchen: umziehen, Tee kochen, einmal um den Block. Was würde passen?",
+      "Vielleicht schreibst du auf, was morgen dran ist. Dann muss dein Kopf es heute nicht festhalten. Wäre das etwas?",
+      "Gibt es eine Sache, die du morgen abgeben oder verschieben kannst? Nur eine.",
+      "Wie wäre es, die Arbeitsnachrichten heute Abend einmal nicht mehr anzuschauen?"
+    ],
+    abschluss: [
+      "Der Feierabend gehört dir. Vielleicht magst du ihn mit einer kurzen Pause beginnen.",
+      "Heute lässt sich dort vermutlich nichts mehr lösen. Hier darf es für einen Moment ruhig werden.",
+      "Was auch immer dort offen ist: Du darfst jetzt nach Hause kommen, auch im Kopf."
+    ],
+    angebot: { seite: "calm", text: "Feierabend im Ruheraum" }
+  };
+  T.themen["Geldsorgen"] = {
+    einstiege: [
+      "Sorgen ums Geld sind zäh, weil sie bei fast allem mitlaufen.",
+      "Das ist ein Thema, über das wenige offen sprechen. Gut, dass du es hier tust.",
+      "Wenn das Geld knapp ist, wird vieles schwer, was andere kaum bemerken.",
+      "Geldsorgen haben nichts damit zu tun, was du wert bist.",
+      "Es kostet Kraft, ständig rechnen zu müssen."
+    ],
+    nachfragen: [
+      "Geht es um etwas Bestimmtes, das ansteht, oder eher um das Gefühl insgesamt?",
+      "Was macht dir daran am meisten Sorgen?",
+      "Weiß jemand in deiner Nähe davon, oder trägst du es für dich?",
+      "Gibt es einen Brief oder eine Zahl, um die du gerade einen Bogen machst?",
+      "Was wäre die kleinste Klarheit, die dir schon helfen würde?"
+    ],
+    zuhoeren: [
+      "Erzähl, was dich daran gerade nicht loslässt.",
+      "Du musst mir keine Zahlen nennen. Wie fühlt es sich an?",
+      "Wie lange begleitet dich das schon?",
+      "Was ist daran am unangenehmsten?"
+    ],
+    schritte: [
+      "Ein erster Schritt könnte sein, alle offenen Briefe auf einen Stapel zu legen. Nur legen, nicht öffnen. Wäre das machbar?",
+      "Schuldnerberatungen von Wohlfahrtsverbänden, Städten und Verbraucherzentralen helfen oft kostenlos. Magst du dir eine in deiner Nähe heraussuchen?",
+      "Du könntest eine einzige Rechnung anschauen und notieren, bis wann sie Zeit hat. Welche wäre das?",
+      "Viele Stellen lassen über Raten mit sich reden, wenn man sich früh meldet. Wer könnte dir beim Anruf zur Seite sitzen?"
+    ],
+    abschluss: [
+      "Mit solchen Sorgen muss niemand allein rechnen. Eine Beratungsstelle hat das schon oft gesehen und urteilt nicht.",
+      "Heute Abend lässt sich wohl keine Rechnung mehr klären. Eine Pause ist trotzdem erlaubt.",
+      "Vielleicht wird ein kleiner Teil davon leichter, wenn er einmal auf Papier steht."
+    ],
+    angebot: { seite: "diary", text: "Gedanken sortieren" }
+  };
+  T.themen["Körper und Gesundheit"] = {
+    einstiege: [
+      "Wenn der Körper nicht mitspielt, wird alles andere gleich mühsamer.",
+      "Das klingt anstrengend. Schmerzen und Krankheit kosten Kraft, die man ihnen von außen oft nicht ansieht.",
+      "Es tut mir leid, dass es dir körperlich nicht gut geht.",
+      "Krank zu sein heißt auch, viel auszuhalten. Und oft, viel zu warten."
+    ],
+    nachfragen: [
+      "Wie wirkt sich das gerade auf deinen Tag aus?",
+      "Hast du jemanden, der dich ein wenig unterstützt?",
+      "Ist das neu, oder begleitet es dich schon länger?",
+      "Was fehlt dir dadurch gerade am meisten?"
+    ],
+    zuhoeren: [
+      "Magst du erzählen, wie es dir damit geht? Nicht nur körperlich.",
+      "Was nervt oder belastet dich daran am meisten?",
+      "Du musst hier nicht tapfer sein.",
+      "Was verstehen andere daran oft nicht?"
+    ],
+    schritte: [
+      "Medizinisch kann ich dir nichts raten. Wäre es dran, in der Praxis anzurufen oder den ärztlichen Bereitschaftsdienst unter 116117 zu fragen?",
+      "Was würde es dir jetzt gerade etwas bequemer machen? Ein Kissen, eine Decke, etwas Warmes?",
+      "Du könntest aufschreiben, was du beim nächsten Arzttermin fragen möchtest. Magst du damit anfangen?",
+      "Gibt es etwas, das heute jemand anders für dich erledigen könnte?"
+    ],
+    abschluss: [
+      "Hör gut auf deinen Körper. Wenn etwas neu, stark oder beunruhigend ist, gehört es in ärztliche Hände. Im Notfall 112.",
+      "Ich hoffe, dass es dir bald leichter fällt. Bis dahin ist jede Pause erlaubt.",
+      "Du darfst langsam machen. Der Rest wartet."
+    ],
+    angebot: { seite: "calm", text: "Eine ruhige Pause" }
+  };
+
   T.allgemein = {
+    // „Ich bin müde“ ist noch kein Schlafproblem
+    muede: [
+      "Dann lass uns langsam machen. Ist es die Müdigkeit nach einem vollen Tag, oder begleitet sie dich schon länger?",
+      "Müde sein darf man. Fehlt dir eher Schlaf, oder fehlt eine Pause von allem?",
+      "Das klingt nach einem Akku, der Ruhe möchte. Könntest du dir heute noch eine gönnen?"
+    ],
     // Kein Thema erkannt
     offen: [
       "Danke, dass du das mit mir teilst. Ich möchte dich nicht vorschnell beraten. Magst du erzählen, was daran gerade am schwierigsten ist? Oder wäre dir lieber, dass wir gemeinsam einen kleinen nächsten Schritt suchen?",
@@ -378,7 +520,13 @@
       "Was beschäftigt dich daran am meisten?",
       "Das klingt, als würde dich gerade etwas bewegen. Wie fühlt es sich für dich an?",
       "Danke für deine Offenheit. Möchtest du erzählen – oder wäre ein kleiner nächster Schritt hilfreicher?",
-      "Ich möchte dich gut verstehen. Was wäre gerade am wichtigsten für dich?"
+      "Ich möchte dich gut verstehen. Was wäre gerade am wichtigsten für dich?",
+      "Erzähl gern weiter. Was ist danach passiert?",
+      "Wie war das für dich?",
+      "Und was davon klingt jetzt noch in dir nach?",
+      "Schön, dass du mich ein Stück mitnimmst. Was gehört noch dazu?",
+      "War das eher etwas Leichtes oder etwas, das dich beschäftigt?",
+      "Gibt es an dieser Sache etwas, das du gern anders hättest?"
     ],
     zuhoeren: [
       "Ich bin da und lasse dir Raum. Du musst nichts ordnen oder schön formulieren. Was möchtest du noch loswerden?",
@@ -400,7 +548,75 @@
       "Ich verstehe.",
       "Danke für deine Offenheit.",
       "Das ergibt Sinn.",
-      "Ich merke, wie sehr dich das beschäftigt."
+      "Ich merke, wie sehr dich das beschäftigt.",
+      "Mhm. Das kann ich mir gut vorstellen.",
+      "Ja, das hat Gewicht.",
+      "Gut, dass du das so sagst.",
+      "Das darf hier genau so stehen.",
+      "Ich lese das ganz in Ruhe.",
+      "So wird es für mich klarer.",
+      "Da steckt viel drin.",
+      "Danke, dass du dranbleibst, ohne es schönzureden."
+    ],
+    // Wenn sich das Thema im Gespräch verändert
+    uebergang: [
+      "Da kommt noch etwas dazu.",
+      "Das ist noch einmal etwas anderes, oder vielleicht hängt es zusammen.",
+      "Gut, dann schauen wir dorthin.",
+      "Das eine zieht manchmal das andere nach sich.",
+      "Dann lassen wir das andere kurz liegen."
+    ],
+    // Lange Nachrichten verdienen eine eigene Reaktion
+    langerText: [
+      "Danke, dass du dir die Zeit genommen hast, das alles aufzuschreiben.",
+      "Das ist einiges, was da zusammenkommt.",
+      "Du hast viel erzählt. Du musst nichts davon noch einmal zusammenfassen.",
+      "Da ist eine Menge in Bewegung bei dir."
+    ],
+    // Ab und zu keine Frage, sondern einfach ein Satz, der Raum lässt
+    raum: [
+      "Lass es ruhig einen Moment so stehen.",
+      "Du musst darauf nichts antworten.",
+      "Schreib weiter, wenn noch etwas kommt. Oder lass es für jetzt gut sein.",
+      "Vielleicht reicht es im Augenblick, dass es einmal ausgesprochen ist.",
+      "Nimm dir so viel Zeit, wie du magst.",
+      "Hier drängt nichts."
+    ],
+    nein: [
+      "In Ordnung. Dann lassen wir das. Worüber magst du lieber sprechen?",
+      "Kein Problem, das war nur eine Möglichkeit. Du gibst die Richtung vor.",
+      "Gut, dass du das klar sagst. Dann eben anders. Oder gar nicht.",
+      "Alles klar. Wir müssen da nicht weiter hin."
+    ],
+    wieGehts: [
+      "Nett, dass du fragst. Als Programm habe ich keine guten oder schlechten Tage. Aber bei dir ist ja ein ganzer Tag passiert. Wie war er?",
+      "Danke der Nachfrage. Bei mir gibt es nur Buchstaben, bei dir einen ganzen Tag. Erzähl mir davon, wenn du magst.",
+      "Ich habe keine Gefühle, die ich dir ehrlich beschreiben könnte. Umso mehr Platz ist hier für deine. Wie sieht es bei dir aus?"
+    ],
+    gehtGut: [
+      "Das ist schön zu lesen. Was hat dazu beigetragen?",
+      "Wie schön. Das darf ruhig einen Moment so bleiben.",
+      "Das freut mich für dich. Magst du festhalten, was heute gut war?",
+      "Schön. Gab es einen kleinen Augenblick, der dir besonders gefallen hat?"
+    ],
+    gehtMittel: [
+      "Also irgendwo dazwischen. Auch das ist eine ehrliche Antwort. Was zieht den Tag eher nach unten, und was hält ihn ein wenig oben?",
+      "So lala darf sein. Nicht jeder Tag muss eine Richtung haben. Gibt es etwas, das gerade besonders da ist?",
+      "Verstehe, nicht gut und nicht schlimm. Magst du erzählen, was den Tag so gemacht hat?"
+    ],
+    gehtSchlecht: [
+      "Das tut mir leid. Danke, dass du es nicht überspielst. Magst du erzählen, was gerade am meisten drückt?",
+      "Das klingt nach einem schweren Tag. Du musst es nicht erklären. Was würdest du gern loswerden?",
+      "Gut, dass du es sagst. Ist heute etwas passiert, oder liegt es schon länger auf dir?",
+      "Dann muss hier gerade nichts gut sein. Möchtest du erzählen, oder tut dir eher ein ruhiger Moment gut?"
+    ],
+    langeweile: [
+      "Langeweile kann ganz schön zäh sein. Wäre dir eher nach etwas Ruhigem oder nach ein wenig Bewegung?",
+      "Manchmal ist Langeweile einfach ein leerer Raum, in dem noch nichts steht. Worauf hattest du früher an solchen Tagen Lust?"
+    ],
+    entschuldigung: [
+      "Du musst dich hier für nichts entschuldigen.",
+      "Alles gut. Schreib einfach so, wie es kommt."
     ],
     // „Ich weiß nicht“, „keine Ahnung“
     unklar: [
@@ -411,8 +627,16 @@
     begruessung: [
       "Hallo. Schön, dass du da bist. Was beschäftigt dich gerade?",
       "Hallo! Wie geht es dir heute – ganz ehrlich?",
-      "Schön, dass du vorbeischaust. Was möchtest du erzählen?"
+      "Schön, dass du vorbeischaust. Was möchtest du erzählen?",
+      "Hallo. Setz dich in Gedanken ruhig einen Moment dazu. Was ist heute bei dir los?"
     ],
+    // Erster Satz im Gespräch, passend zur Tageszeit
+    ankommen: {
+      morgen: ["Guten Morgen. Wie bist du in den Tag gekommen?", "Guten Morgen. Noch ist der Tag ganz neu. Was bringst du mit hinein?"],
+      tag: ["Hallo. Schön, dass du hier bist. Wie läuft dein Tag?", "Hallo. Einen Moment durchatmen, dann erzähl gern. Was ist los?"],
+      abend: ["Guten Abend. Was vom Tag ist noch bei dir?", "Guten Abend. Magst du erzählen, wie dein Tag war?"],
+      nacht: ["Es ist spät, und du bist noch wach. Was hält dich gerade beschäftigt?", "Eine stille Stunde. Möchtest du erzählen, was dir durch den Kopf geht?"]
+    },
     danke: [
       "Gern. Schön, dass du dir diese Zeit genommen hast.",
       "Danke dir für das Gespräch. Pass gut auf dich auf.",

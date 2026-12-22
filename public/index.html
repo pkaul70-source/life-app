@@ -3,13 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#596b59">
+<meta name="theme-color" content="#f7f1e6">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self' file:; script-src 'self' file:; style-src 'self' file:; img-src 'self' file: data: blob:; font-src 'self' file:; connect-src 'self'; media-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="LIFE – Dein Begleiter: Tagebuch, kleine Schritte, Ruhe und ein freundlicher Begleiter für deinen Alltag. Alle Daten bleiben auf deinem Gerät.">
 <title>LIFE – Dein Begleiter</title>
 <link rel="stylesheet" href="css/app.css">
 <link rel="stylesheet" href="css/erlebnis.css">
+<link rel="stylesheet" href="css/premium.css">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -19,6 +20,26 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 </head>
 <body class="startet">
+<svg class="ico-vorrat" aria-hidden="true" focusable="false">
+ <symbol id="i-zuhause" viewBox="0 0 24 24"><path d="M4 11.2 12 4.5l8 6.7M6 9.8V19.5h12V9.8M10 19.5v-5a2 2 0 0 1 4 0v5"/></symbol>
+ <symbol id="i-sonne" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 3v2.2M12 18.8V21M3 12h2.2M18.8 12H21M5.6 5.6l1.6 1.6M16.8 16.8l1.6 1.6M18.4 5.6l-1.6 1.6M7.2 16.8l-1.6 1.6"/></symbol>
+ <symbol id="i-profil" viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.7"/><path d="M4.8 20c.7-3.9 3.5-6 7.2-6s6.500 2.100 7.200 6"/></symbol>
+ <symbol id="i-buch" viewBox="0 0 24 24"><path d="M12 6.800C10 5.300 7.300 4.800 4 5v13.200c3.300-.2 6 .3 8 1.800 2-1.500 4.700-2 8-1.800V5c-3.300-.2-6 .3-8 1.800ZM12 6.800V20"/></symbol>
+ <symbol id="i-gespraech" viewBox="0 0 24 24"><path d="M20 11.500c0 3.900-3.600 7-8 7-1 0-2-.2-2.900-.5L4.500 19.500l1.200-3.600C4.600 14.700 4 13.200 4 11.500c0-3.900 3.600-7 8-7s8 3.100 8 7Z"/></symbol>
+ <symbol id="i-blatt" viewBox="0 0 24 24"><path d="M5 19c0-9 5-14 14.500-14.500C20 14 15 19.500 7.500 17.800M5 19c2-4.500 5-7.500 9.500-9.800"/></symbol>
+ <symbol id="i-wellen" viewBox="0 0 24 24"><path d="M3 9c2-1.800 4-1.800 6 0s4 1.800 6 0 4-1.800 6 0M3 14c2-1.800 4-1.800 6 0s4 1.800 6 0 4-1.800 6 0M6 19c1.500-1.300 3-1.300 4.500 0s3 1.300 4.500 0"/></symbol>
+ <symbol id="i-zweig" viewBox="0 0 24 24"><path d="M12 21V6M12 8.500c-.2-2.600.2-4.200 0-5.500-1.600 1.300-1.900 3.700 0 5.500ZM12 13c-3.200.2-5.300-1.300-5.800-4.300 3.200-.2 5.400 1.300 5.800 4.300ZM12 13c3.200.2 5.300-1.300 5.800-4.300-3.200-.2-5.400 1.300-5.800 4.300ZM12 18.500c-3.200.2-5.300-1.300-5.800-4.300 3.200-.2 5.400 1.300 5.800 4.300ZM12 18.500c3.200.2 5.300-1.300 5.800-4.300-3.200-.2-5.400 1.300-5.800 4.300Z"/></symbol>
+ <symbol id="i-schild" viewBox="0 0 24 24"><path d="M12 3.800 5 6.300v5.200c0 4.200 2.700 7.200 7 8.700 4.300-1.500 7-4.500 7-8.700V6.300L12 3.800ZM9.300 12l2 2 3.600-3.900"/></symbol>
+ <symbol id="i-herz" viewBox="0 0 24 24"><path d="M12 19.500C6.500 15.800 4 12.900 4 9.600 4 7.100 5.900 5.300 8.200 5.300c1.600 0 3 .8 3.800 2.200.8-1.400 2.200-2.200 3.800-2.200C18.100 5.300 20 7.100 20 9.600c0 3.300-2.500 6.200-8 9.900Z"/></symbol>
+ <symbol id="i-menue" viewBox="0 0 24 24"><path d="M4.500 7h15M4.500 12h15M4.500 17h15"/></symbol>
+ <symbol id="i-tasse" viewBox="0 0 24 24"><path d="M5 9.500h11v5.200A4.300 4.300 0 0 1 11.700 19H9.300A4.300 4.300 0 0 1 5 14.700V9.500ZM16 11h1.500a2.300 2.300 0 0 1 0 4.600H16M8.500 4c-.8 1 .8 1.700 0 2.900M12.500 4c-.8 1 .8 1.700 0 2.900"/></symbol>
+ <symbol id="i-note" viewBox="0 0 24 24"><path d="M9 17.500V6l9-2v11.500"/><circle cx="6.700" cy="17.500" r="2.300"/><circle cx="15.700" cy="15.500" r="2.300"/></symbol>
+ <symbol id="i-untergang" viewBox="0 0 24 24"><path d="M3 17.500h18M7 21h10M6.500 17.500a5.500 5.500 0 0 1 11 0M12 5v3.200M4.800 9.800l1.900 1.900M19.200 9.800l-1.900 1.900"/></symbol>
+ <symbol id="i-wolkig" viewBox="0 0 24 24"><path d="M8.300 6.200a3.600 3.600 0 0 1 6 1.600M8 3v1M3.700 7.300h1M4.800 4.300l.8.800M7.500 19h9a3.500 3.500 0 0 0 .4-7 5 5 0 0 0-9.500 1.100A3 3 0 0 0 7.500 19Z"/></symbol>
+ <symbol id="i-regen" viewBox="0 0 24 24"><path d="M7.500 14.500h9a3.500 3.500 0 0 0 .4-7 5 5 0 0 0-9.500 1.100 3 3 0 0 0 .1 5.900ZM8.500 17.500l-.8 2M12.400 17.500l-.8 2M16.300 17.500l-.8 2"/></symbol>
+ <symbol id="i-mond" viewBox="0 0 24 24"><path d="M19.500 14.200A8 8 0 0 1 9.800 4.500a8 8 0 1 0 9.700 9.700Z"/></symbol>
+ <symbol id="i-haken" viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"/></symbol>
+</svg>
 <noscript><div class="panel noscript"><h1>LIFE braucht JavaScript.</h1><p>Bitte aktiviere JavaScript in deinem Browser.</p><p><b>Wenn du sofort Hilfe brauchst:</b> Notruf <a href="tel:112">112</a> · TelefonSeelsorge (kostenlos, rund um die Uhr) <a href="tel:08001110111">0800 111 0 111</a>, <a href="tel:08001110222">0800 111 0 222</a>, <a href="tel:116123">116 123</a></p></div></noscript>
 
 <div id="lockScreen" class="lock hidden">
@@ -43,7 +64,7 @@
  </div>
 </div>
 
-<a class="help-fab" href="#help" id="helpFab" aria-label="Hilfe und Sicherheit öffnen">♥ Hilfe</a>
+<a class="help-fab" href="#help" id="helpFab" aria-label="Hilfe und Sicherheit öffnen"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-herz"/></svg>Hilfe</a>
 <a class="skip-link" href="#inhalt" id="skipLink">Zum Inhalt springen</a>
 <div id="updateHinweis" class="update-hinweis hidden" role="status">
  <span><b>Eine neue Version von LIFE ist da.</b> Deine Daten bleiben dabei erhalten.</span>
@@ -53,15 +74,15 @@
 <aside class="side">
   <div class="brand">LIFE<span>.</span></div><div class="tag">DEIN BEGLEITER</div>
   <nav class="nav" id="hauptNav" aria-label="Hauptnavigation">
-    <button class="active" data-page="home" aria-current="page">⌂ Zuhause</button>
-    <button data-page="profile">☼ Mein Profil</button>
-    <button data-page="diary">▤ Tagebuch</button>
-    <button data-page="companion">♡ Begleiter</button>
-    <button data-page="steps">✳ Kleine Schritte</button>
-    <button data-page="calm">◌ Ruhe finden</button>
-    <button data-page="progress">⌁ Entwicklung</button>
-    <button data-page="privacy">◈ Daten & Schutz</button>
-    <button data-page="help">♥ Hilfe & Sicherheit</button>
+    <button class="active" data-page="home" aria-current="page"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-zuhause"/></svg><span>Zuhause</span></button>
+    <button data-page="profile"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-profil"/></svg><span>Mein Profil</span></button>
+    <button data-page="diary"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-buch"/></svg><span>Tagebuch</span></button>
+    <button data-page="companion"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-gespraech"/></svg><span>Begleiter</span></button>
+    <button data-page="steps"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-blatt"/></svg><span>Kleine Schritte</span></button>
+    <button data-page="calm"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-wellen"/></svg><span>Ruhe finden</span></button>
+    <button data-page="progress"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-zweig"/></svg><span>Rückblick &amp; Garten</span></button>
+    <button data-page="privacy"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-schild"/></svg><span>Daten &amp; Schutz</span></button>
+    <button data-page="help"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-herz"/></svg><span>Hilfe &amp; Sicherheit</span></button>
   </nav>
   <div class="side-note">Du musst nicht jeden Tag stark sein.<br><b>Ein kleiner Schritt reicht.</b></div>
 </aside>
@@ -70,14 +91,28 @@
 <div id="fluechtigHinweis" class="notice notice-warn hidden" role="alert"><b>Achtung:</b> Dein Browser erlaubt gerade kein dauerhaftes Speichern (zum Beispiel in einem privaten Fenster). Alles, was du jetzt einträgst, ist nach dem Schließen wieder weg.</div>
 <section id="home" class="page">
  <div class="kopf">
-  <canvas class="kopf-bild" id="kopfBild" aria-hidden="true"></canvas>
+  <div class="kopf-rahmen"><img class="kopf-foto" id="kopfFoto" src="img/kueste-700.webp" srcset="img/kueste-700.webp 700w, img/kueste-1400.webp 1400w" sizes="(max-width:760px) 100vw, 1040px" width="1400" height="788" decoding="async" alt="Sonnige mediterrane Küste mit weißem Haus, Olivenbaum und Bougainvillea"></div>
   <button type="button" class="pill" id="lizenzPill">Testphase</button>
-  <div class="kopf-text"><div class="eyebrow">Willkommen bei LIFE</div><h1 class="h1" id="begruessung">Willkommen bei LIFE.</h1><div class="sub" id="begruessungText">Du musst heute nichts beweisen. Wir schauen einfach, was dir jetzt guttun könnte.</div>
-  <button class="kopf-knopf" data-ruheraum>Einen Moment aufs Meer schauen</button></div>
+  <div class="kopf-text">
+   <p class="eyebrow" id="heuteDatum"></p>
+   <h1 class="h1" id="begruessung">Schön, dass du da bist.</h1>
+   <p class="kopf-botschaft">Schön, dass du da bist. Dieser Tag gehört dir.</p>
+   <p class="sub" id="begruessungText">Du musst heute nichts beweisen.</p>
+  </div>
  </div>
  <div id="lizenzHinweis" class="notice lizenz-hinweis hidden" role="status">
-  <b>Deine Testphase ist vorbei.</b> Alles, was du geschrieben hast, bleibt lesbar. Hilfe &amp; Sicherheit, Ruhe finden, Befinden, kleine Schritte, Sicherung und Löschen bleiben frei.
+  <b>Deine Testphase ist vorbei.</b> Alles, was du geschrieben hast, bleibt lesbar. Hilfe &amp; Sicherheit, Ruhe finden, Befinden, kleine Dinge, kleine Schritte, Sicherung und Löschen bleiben frei.
   <button class="ghost mt8" id="lizenzZurFreischaltung">Vollversion freischalten</button>
+ </div>
+ <div class="daily-thought">
+  <svg class="ico" aria-hidden="true" focusable="false"><use href="#i-zweig"/></svg>
+  <div class="daily-label">Dein Gedanke für heute</div>
+  <blockquote id="dailyQuote" aria-live="polite">Du musst nicht alles heute schaffen. Es reicht, wenn du heute gut zu dir bist.</blockquote>
+  <div class="daily-date visually-hidden" id="dailyQuoteDate"></div>
+  <div class="row quote-actions">
+   <button class="secondary" id="saveQuoteBtn" data-action="toggleFavoriteQuote" aria-pressed="false">Diesen Gedanken merken</button>
+   <button class="ghost" data-action="copyDailyQuote">Kopieren</button>
+  </div>
  </div>
  <div id="schutzHinweis" class="panel schutz-hinweis hidden">
   <div class="eyebrow">Dein Tagebuch gehört dir</div>
@@ -85,21 +120,21 @@
   <p class="muted">Dann werden sie verschlüsselt gespeichert, und niemand sonst kann sie lesen. Du kannst das auch später unter „Daten &amp; Schutz“ einrichten.</p>
   <div class="row"><button data-action="showPage" data-page="privacy">Code festlegen</button><button class="ghost" id="schutzSpaeter">Nicht jetzt</button></div>
  </div>
- <div class="daily-thought" aria-live="polite">
-  <div class="daily-label">Dein Motivationsgedanke des Tages</div>
-  <blockquote id="dailyQuote">Du musst nicht alles heute schaffen. Es reicht, wenn du heute gut zu dir bist.</blockquote>
-  <div class="daily-date" id="dailyQuoteDate"></div>
-  <div class="row quote-actions">
-   <button class="secondary" id="saveQuoteBtn" data-action="toggleFavoriteQuote" aria-pressed="false">♡ Diesen Gedanken merken</button>
-   <button class="ghost" data-action="copyDailyQuote">Gedanken kopieren</button>
-  </div>
- </div>
+ <div class="panel"><h2 class="mb5">Wie fühlt sich dein Tag gerade an?</h2><p class="muted">Es gibt keine richtige oder falsche Antwort.</p>
+ <div class="moods" id="moods" role="group" aria-label="Tagesbefinden">
+  <button class="mood" data-mood="Guter Tag" aria-pressed="false"><span aria-hidden="true"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-sonne"/></svg></span>Guter Tag</button>
+  <button class="mood" data-mood="Durchwachsen" aria-pressed="false"><span aria-hidden="true"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-wolkig"/></svg></span>Durchwachsen</button>
+  <button class="mood" data-mood="Schwer" aria-pressed="false"><span aria-hidden="true"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-regen"/></svg></span>Schwer</button>
+  <button class="mood" data-mood="Sehr schwer" aria-pressed="false"><span aria-hidden="true"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-mond"/></svg></span>Sehr schwer</button>
+ </div><p class="muted" id="moodStatus" aria-live="polite">Dein Befinden wird nur auf diesem Gerät gespeichert.</p><div id="moodSafety" class="hidden" aria-live="polite"></div></div>
  <nav class="herz" aria-labelledby="herzTitel">
-  <h2 class="visually-hidden" id="herzTitel">Das Wichtigste in LIFE</h2>
-  <button class="herz-karte" data-action="zeigeBereich" data-page="home" data-ziel="kleineDinge"><span class="herz-symbol" aria-hidden="true">☕</span><b>Die kleinen Dinge</b><small>Was das Leben lebenswert macht</small></button>
-  <button class="herz-karte" data-action="zeigeBereich" data-page="diary" data-ziel="diaryPanel"><span class="herz-symbol" aria-hidden="true">📖</span><b>Mein Tagebuch</b><small>Gedanken, die nur dir gehören</small></button>
-  <button class="herz-karte" data-action="zeigeBereich" data-page="companion" data-ziel="chatInput"><span class="herz-symbol" aria-hidden="true">💬</span><b>Mein Begleiter</b><small>Ein Gespräch in deinem Tempo</small></button>
-  <button class="herz-karte" data-action="zeigeBereich" data-page="progress" data-ziel="weeklyPanel"><span class="herz-symbol" aria-hidden="true">🌅</span><b>Mein Wochenrückblick</b><small>Sieben Tage, sanft betrachtet</small></button>
+  <h2 class="abschnitt" id="herzTitel">Was möchtest du gerade?</h2>
+  <button class="herz-karte" data-action="zeigeBereich" data-page="diary" data-ziel="diaryPanel"><span class="herz-symbol"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-buch"/></svg></span><b>Mein Tagebuch</b><small>Gedanken, die nur dir gehören</small></button>
+  <button class="herz-karte" data-action="zeigeBereich" data-page="companion" data-ziel="chatInput"><span class="herz-symbol"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-gespraech"/></svg></span><b>Mein Begleiter</b><small>Ein Gespräch in deinem Tempo</small></button>
+  <button class="herz-karte" data-action="zeigeBereich" data-page="calm" data-ziel="ruheEinladung"><span class="herz-symbol"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-wellen"/></svg></span><b>Ruhe finden</b><small>Atmen, lauschen, ankommen</small></button>
+  <button class="herz-karte" data-action="zeigeBereich" data-page="steps" data-ziel="schrittPanel"><span class="herz-symbol"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-blatt"/></svg></span><b>Kleine Schritte</b><small>Ein kleiner Schritt reicht</small></button>
+  <button class="herz-karte" data-action="zeigeBereich" data-page="home" data-ziel="kleineDinge"><span class="herz-symbol"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-tasse"/></svg></span><b>Die kleinen Dinge</b><small>Was heute schön war</small></button>
+  <button class="herz-karte" data-action="zeigeBereich" data-page="progress" data-ziel="weeklyPanel"><span class="herz-symbol"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-untergang"/></svg></span><b>Mein Wochenrückblick</b><small>Sieben Tage, sanft betrachtet</small></button>
  </nav>
  <div class="panel erinnerung hidden" id="erinnerungPanel">
   <div class="eyebrow">Ein guter Moment von dir</div>
@@ -107,62 +142,43 @@
   <p class="muted" id="erinnerungDatum"></p>
   <button class="ghost" id="erinnerungMehr">Einen anderen zeigen</button>
  </div>
- <div class="mediterranean-hero">
-  <img src="img/kueste-1400.webp" srcset="img/kueste-700.webp 700w, img/kueste-1400.webp 1400w" sizes="(max-width:760px) 100vw, 1040px" width="1400" height="788" decoding="async" alt="Sonnige mediterrane Küste mit weißem Haus, Olivenbaum und Bougainvillea">
-  <div class="mediterranean-copy"><div class="eyebrow">Ein kleiner Ort zum Durchatmen</div><h2>Manchmal tut ein bisschen Süden der Seele gut.</h2><p>Nimm dir einen Augenblick. Du musst gerade nirgendwo anders sein.</p></div>
- </div>
- <div class="photo-strip" aria-label="Mediterrane Wohlfühlorte">
-  <div class="photo-card"><img src="img/terrasse-700.webp" width="700" height="394" loading="lazy" decoding="async" alt="Mediterrane Terrasse im warmen Morgenlicht"><div>Ein ruhiger Morgen</div></div>
-  <div class="photo-card"><img src="img/innenhof-700.webp" width="700" height="394" loading="lazy" decoding="async" alt="Mediterraner Innenhof mit Zitronen und Lavendel"><div>Ein Platz im Grünen</div></div>
-  <div class="photo-card"><img src="img/dorf-am-meer-700.webp" width="700" height="467" loading="lazy" decoding="async" alt="Mediterranes Dorf am Meer im Abendlicht"><div>Ein Weg zum Meer</div></div>
- </div>
- <div class="panel">
-  <div class="row between"><h2 class="m0">Meine Lieblingsgedanken</h2><span class="pill" id="favoriteCount">0 gespeichert</span></div>
-  <p class="muted">Gedanken, die du später noch einmal lesen möchtest.</p>
-  <div id="favoriteQuotes"><p class="muted">Noch keine Lieblingsgedanken gespeichert.</p></div>
- </div>
- <div class="panel"><h2 class="mb5">Wie fühlt sich dein Tag gerade an?</h2><p class="muted">Es gibt keine richtige oder falsche Antwort.</p>
- <div class="moods" id="moods" role="group" aria-label="Tagesbefinden">
-  <button class="mood" data-mood="Guter Tag" aria-pressed="false"><span aria-hidden="true">☀️</span>Guter Tag</button>
-  <button class="mood" data-mood="Durchwachsen" aria-pressed="false"><span aria-hidden="true">🌤️</span>Durchwachsen</button>
-  <button class="mood" data-mood="Schwer" aria-pressed="false"><span aria-hidden="true">🌧️</span>Schwer</button>
-  <button class="mood" data-mood="Sehr schwer" aria-pressed="false"><span aria-hidden="true">🌑</span>Sehr schwer</button>
- </div><p class="muted" id="moodStatus" aria-live="polite">Dein Befinden wird nur auf diesem Gerät gespeichert.</p><div id="moodSafety" class="hidden" aria-live="polite"></div></div>
  <div class="panel small-things herzstueck" id="kleineDinge" tabindex="-1">
   <div class="eyebrow">Die kleinen Dinge sind nicht klein</div>
-  <h2>Manchmal steckt das Leben genau hier drin.</h2>
-  <p class="muted">Nicht jeder Tag braucht ein großes Ereignis. Manchmal sind es die stillen, unscheinbaren Augenblicke, die uns ein wenig Wärme schenken.</p>
-  <div class="little-moments">
-   <div class="little-moment"><span aria-hidden="true">☕</span><b>Der erste Schluck Kaffee oder Tee</b><small>Wenn für einen Moment alles stillsteht.</small></div>
-   <div class="little-moment"><span aria-hidden="true">🌤️</span><b>Sonnenlicht im Gesicht</b><small>Ein paar warme Sekunden am Fenster oder draußen.</small></div>
-   <div class="little-moment"><span aria-hidden="true">🐾</span><b>Ein vertrauter Blick oder eine sanfte Berührung</b><small>Die Nähe eines Menschen oder eines Tieres.</small></div>
-   <div class="little-moment"><span aria-hidden="true">🎶</span><b>Ein Lied, das etwas in uns bewegt</b><small>Eine Erinnerung, ein Lächeln, ein kleines Gefühl.</small></div>
-   <div class="little-moment"><span aria-hidden="true">🌿</span><b>Frische Luft und ein tiefer Atemzug</b><small>Ein kurzer Moment draußen – ganz ohne Ziel.</small></div>
-   <div class="little-moment"><span aria-hidden="true">💛</span><b>Ein ehrliches Lächeln oder ein nettes Wort</b><small>Geben oder bekommen. Beides kann guttun.</small></div>
-  </div>
-  <p class="small-things-note">Du musst diese Momente nicht suchen oder erzwingen. Vielleicht bemerkst du irgendwann einen davon. Und wenn heute keiner da ist, ist auch das in Ordnung.</p>
+  <h2>Ist dir heute etwas davon begegnet?</h2>
+  <p class="muted">Tippe an, was da war. Es wandert in deinen Wochenrückblick und lässt in deinem Garten einen Zitronenbaum wachsen.</p>
+  <div class="little-moments" id="kleineMomente" role="group" aria-label="Kleine Dinge von heute"></div>
+  <p class="small-things-note" id="momenteStatus" aria-live="polite">Du musst diese Momente nicht suchen. Und wenn heute keiner da ist, ist auch das in Ordnung.</p>
+ </div>
+ <div class="meer-fenster">
+  <canvas class="kopf-bild" id="kopfBild" aria-hidden="true"></canvas>
+  <div class="meer-text"><h2>Einen Moment aufs Meer schauen</h2><p>Das Licht dort draußen folgt der Tageszeit.</p><button class="kopf-knopf" data-ruheraum="jetzt">Ruheraum öffnen</button></div>
  </div>
  <div class="panel reflection-panel" id="reflectionPanel">
   <div class="eyebrow">Wenn dein Tag langsam zu Ende geht</div>
-  <h2>Ein kleiner Rückblick – ganz ohne Bewertung</h2>
-  <p class="muted">Du musst nichts ausfüllen. Vielleicht magst du nur einen Gedanken hierlassen.</p>
+  <h2>Ein kleiner Rückblick, ganz ohne Bewertung</h2>
   <label for="reflectionGood"><b>Was war heute ein kleiner guter Moment?</b></label>
   <textarea id="reflectionGood" class="field mt7" rows="2" placeholder="Auch etwas ganz Kleines zählt …"></textarea>
-  <label for="reflectionHard" class="lbl-gap"><b>Was war heute schwierig?</b></label>
-  <textarea id="reflectionHard" class="field mt7" rows="2" placeholder="Du musst es nicht schön formulieren …"></textarea>
-  <label for="reflectionNeed" class="lbl-gap"><b>Was würde dir jetzt guttun?</b></label>
-  <textarea id="reflectionNeed" class="field mt7" rows="2" placeholder="Ruhe, ein Gespräch, Schlaf oder etwas anderes …"></textarea>
+  <details id="reflectionMehr"><summary>Es war auch etwas schwierig, oder ich brauche gerade etwas</summary>
+   <label for="reflectionHard" class="lbl-gap"><b>Was war heute schwierig?</b></label>
+   <textarea id="reflectionHard" class="field mt7" rows="2" placeholder="Du musst es nicht schön formulieren …"></textarea>
+   <label for="reflectionNeed" class="lbl-gap"><b>Was würde dir jetzt guttun?</b></label>
+   <textarea id="reflectionNeed" class="field mt7" rows="2" placeholder="Ruhe, ein Gespräch, Schlaf oder etwas anderes …"></textarea>
+  </details>
   <div class="row between mt12">
-   <span class="muted" id="reflectionStatus" aria-live="polite">Freiwillig · bleibt lokal in diesem Browser.</span>
+   <span class="muted" id="reflectionStatus" aria-live="polite">Freiwillig. Alles darf auch leer bleiben.</span>
    <button data-action="saveReflection">Rückblick speichern</button>
   </div>
  </div>
- <div class="grid"><div class="panel"><div class="eyebrow">Ein Gedanke für heute</div><h2>Du darfst langsam machen.</h2><p>Auch Pausen gehören zum Leben. Du musst nicht alles auf einmal schaffen.</p><button class="secondary" data-action="showPage" data-page="companion">Mit meinem Begleiter sprechen</button></div>
- <div class="panel"><div class="eyebrow">Dein nächster Schritt</div><h2 class="h2-small">Vielleicht ein Glas Wasser?</h2><p class="muted">Eine kleine Einladung – kein Muss.</p><button class="ghost" data-action="showPage" data-page="steps">Kleine Schritte ansehen</button></div></div>
- <div class="tiles">
-  <button class="tile" data-action="showPage" data-page="diary"><span class="emoji" aria-hidden="true">📖</span><b>Gedanken aufschreiben</b><small>Alles darf erst einmal raus.</small></button>
-  <button class="tile" data-action="showPage" data-page="calm"><span class="emoji" aria-hidden="true">🌿</span><b>Zur Ruhe kommen</b><small>Eine kurze Pause für dich.</small></button>
+ <h2 class="abschnitt" id="orteTitel">Kleine Orte zum Durchatmen</h2>
+ <div class="photo-strip" role="group" aria-labelledby="orteTitel">
+  <button class="photo-card" data-ruheraum="terrasse"><img src="img/terrasse-700.webp" width="700" height="394" loading="lazy" decoding="async" alt=""><span>Ein ruhiger Morgen</span></button>
+  <button class="photo-card" data-ruheraum="innenhof"><img src="img/innenhof-700.webp" width="700" height="394" loading="lazy" decoding="async" alt=""><span>Ein Platz im Grünen</span></button>
+  <button class="photo-card" data-ruheraum="dorf"><img src="img/dorf-am-meer-700.webp" width="700" height="467" loading="lazy" decoding="async" alt=""><span>Ein Weg zum Meer</span></button>
  </div>
+ <details class="panel lieblinge">
+  <summary><span class="h2-klein">Meine Lieblingsgedanken</span><span class="pill" id="favoriteCount">0 gespeichert</span></summary>
+  <div id="favoriteQuotes"><p class="muted">Noch keine Lieblingsgedanken gespeichert.</p></div>
+ </details>
 </section>
 
 <section id="profile" class="page hidden">
@@ -235,7 +251,7 @@
   <button id="installBtn" class="hidden">LIFE als App installieren</button>
   <p id="installAnleitung" class="muted hidden"></p>
   <p id="offlineStatus" class="muted"></p>
-  <div class="priv-line"><span>Version</span><b id="appVersion">1.1.0</b></div>
+  <div class="priv-line"><span>Version</span><b id="appVersion">2.0.0</b></div>
   <div class="row mt10"><button class="ghost" id="updateSuchenBtn">Nach neuer Version suchen</button><span id="updateStatus" class="muted" aria-live="polite"></span></div>
  </div>
  <div class="notice"><b>Deine Angaben bleiben auf diesem Gerät.</b> Sie werden nicht an Kaul Digital oder andere übertragen. Wie du sie mit einem persönlichen Code schützt, sicherst oder vollständig löschst, findest du unter „Daten &amp; Schutz“. <button class="ghost mt8" data-action="showPage" data-page="privacy">Zu „Daten &amp; Schutz“</button></div>
@@ -247,15 +263,15 @@
   <img src="img/dorf-am-meer-700.webp" width="700" height="467" loading="lazy" decoding="async" alt="Ein stiller Weg am Meer">
   <div><strong>Ein stiller Weg am Meer</strong><span>Du darfst Gedanken einfach ziehen lassen.</span></div>
  </div>
- <div class="panel herzstueck" id="diaryPanel" tabindex="-1"><label for="diaryText"><b>Was möchtest du heute festhalten?</b></label><p id="schreibImpuls" class="schreib-impuls hidden" aria-live="polite"></p><textarea id="diaryText" class="field" placeholder="Deine Gedanken …"></textarea><div class="row between mt12"><button class="ghost" id="impulsBtn">Ich weiß nicht, was ich schreiben soll</button><button data-action="saveEntry">Eintrag speichern</button></div><p class="muted">Bleibt lokal in diesem Browser.</p></div>
+ <div class="panel herzstueck" id="diaryPanel" tabindex="-1"><label for="diaryText"><b>Was möchtest du heute festhalten?</b></label><p id="schreibImpuls" class="schreib-impuls hidden" aria-live="polite"></p><textarea id="diaryText" class="field" placeholder="Deine Gedanken …"></textarea><div class="row between mt12"><button class="ghost" id="impulsBtn">Ich weiß nicht, was ich schreiben soll</button><button data-action="saveEntry">Eintrag speichern</button></div><p class="muted" id="diaryStatus">Bleibt nur auf diesem Gerät.</p></div>
  <div class="panel"><h2>Deine Einträge</h2><div id="sucheBereich" class="such-feld hidden"><input type="search" id="diarySearch" class="field" placeholder="In deinen Einträgen suchen …" aria-label="In deinen Einträgen suchen" autocomplete="off"><p id="sucheStatus" class="muted" aria-live="polite"></p></div><div id="entries"><p class="muted">Noch keine Einträge.</p></div></div>
 </section>
 
 <section id="companion" class="page hidden">
  <div class="eyebrow">Ein Gespräch in deinem Tempo</div><h1 class="h1">Mein Begleiter</h1><p class="sub">Ein Begleiter mit vorbereiteten Gesprächsbausteinen – kein Mensch, keine KI und keine Therapie.</p>
  <div class="section-photo">
-  <img src="img/terrasse-700.webp" width="700" height="394" loading="lazy" decoding="async" alt="Ein sonniger Innenhof">
-  <div><strong>Ein sonniger Innenhof</strong><span>Ein kleiner Moment nur für dich.</span></div>
+  <img src="img/terrasse-700.webp" width="700" height="394" loading="lazy" decoding="async" alt="Ein Platz auf der Terrasse">
+  <div><strong>Ein Platz auf der Terrasse</strong><span>Ein kleiner Moment nur für dich.</span></div>
  </div>
  <div class="panel"><div class="chat" id="chat" role="log" aria-live="polite" aria-label="Gesprächsverlauf" tabindex="0"><div class="bubble bot">Hallo. Schön, dass du da bist. Was beschäftigt dich gerade?</div></div>
  <div class="row mt12"><input id="chatInput" class="field grow" placeholder="Schreib, was dir durch den Kopf geht …" aria-label="Deine Nachricht" autocomplete="off"><button data-action="sendChat">Senden</button></div>
@@ -271,34 +287,51 @@
    <select id="situationSelect" class="field grow-wide" aria-label="Situation"></select>
    <button data-action="startSituation">Auswählen</button>
   </div>
-  <p class="muted">Gesprächsbibliothek: 200 vorbereitete Situationen in 10 Themenbereichen.</p>
+  <p class="muted">200 vorbereitete Situationen aus zehn Lebensbereichen.</p>
  </div>
  <div class="notice" id="companionLimits">LIFE achtet in deinen Nachrichten auf bestimmte Formulierungen, die auf eine Krise hindeuten können. Das ist keine zuverlässige Krisenerkennung. LIFE kann niemanden alarmieren. Bei unmittelbarer Gefahr: 112.</div>
 </section>
 
 <section id="steps" class="page hidden">
- <div class="eyebrow">In deinem Tempo</div><h1 class="h1">Kleine Schritte</h1><p class="sub">Such dir etwas aus, das heute machbar erscheint. Überspringen ist jederzeit okay.</p>
+ <div class="eyebrow">In deinem Tempo</div><h1 class="h1">Kleine Schritte</h1><p class="sub">Nichts hier ist eine Pflicht. Vielleicht magst du heute eine Kleinigkeit für dich tun.</p>
  <div class="section-photo">
   <img src="img/dorf-am-meer-700.webp" width="700" height="467" loading="lazy" decoding="async" alt="Abendlicht am Meer">
   <div><strong>Abendlicht am Meer</strong><span>Manchmal genügt es, kurz innezuhalten.</span></div>
  </div>
- <div class="panel"><p class="muted mb5">Die Haken gelten für heute. Morgen beginnt jeder Schritt wieder offen – ganz ohne Rückstand.</p><div id="taskList"></div><div class="row"><input id="newTask" class="field grow" placeholder="Eigene kleine Aufgabe …" aria-label="Eigene kleine Aufgabe" autocomplete="off"><button data-action="addTask">Hinzufügen</button></div><button class="ghost mt12 hidden" id="restoreTasksBtn" data-action="restoreStartTasks">Gelöschte Vorschläge zurückholen</button></div>
+ <div class="panel einladung" id="schrittPanel" tabindex="-1">
+  <div class="eyebrow">Eine Einladung für heute</div>
+  <p class="einladung-text" id="einladungText" aria-live="polite"></p>
+  <div class="row"><button data-action="einladungNehmen" id="einladungNehmen">Das mag ich heute</button><button class="ghost" data-action="einladungAndere">Etwas anderes</button></div>
+ </div>
+ <div class="panel">
+  <h2>Kleine Möglichkeiten</h2>
+  <p class="muted">Du musst nicht alles schaffen. Ein kleiner Schritt reicht. Morgen beginnt alles wieder offen, ganz ohne Rückstand.</p>
+  <div id="taskList"></div>
+  <div class="row mt12"><input id="newTask" class="field grow" placeholder="Etwas Eigenes, ganz klein …" aria-label="Eigener kleiner Schritt" autocomplete="off" maxlength="160"><button data-action="addTask">Hinzufügen</button></div>
+  <button class="ghost mt12 hidden" id="restoreTasksBtn" data-action="restoreStartTasks">Gelöschte Vorschläge zurückholen</button>
+ </div>
+ <div class="panel getan hidden" id="getanPanel">
+  <h2>Heute für dich getan</h2>
+  <div id="taskDone"></div>
+ </div>
+ <p class="schritt-status" id="taskStatus" aria-live="polite"></p>
 </section>
 
 <section id="calm" class="page hidden">
- <div class="eyebrow">Eine kleine Pause</div><h1 class="h1">Ruhe finden</h1><p class="sub">Wenn es sich angenehm anfühlt, probiere eine sanfte Atem-Pause. Du kannst jederzeit aufhören.</p>
+ <div class="eyebrow">Eine kleine Pause</div><h1 class="h1">Ruhe finden</h1><p class="sub">Eine kleine Auszeit, so kurz oder lang du magst. Du kannst jederzeit aufhören.</p>
  <div class="section-photo">
-  <img src="img/innenhof-700.webp" width="700" height="394" loading="lazy" decoding="async" alt="Lavendel und warmes Licht">
-  <div><strong>Lavendel und warmes Licht</strong><span>Lass dir Zeit. Atme in deinem Rhythmus.</span></div>
+  <img src="img/innenhof-700.webp" width="700" height="394" loading="lazy" decoding="async" alt="Ein stiller Innenhof">
+  <div><strong>Ein stiller Innenhof</strong><span>Lass dir Zeit. Atme in deinem Rhythmus.</span></div>
  </div>
- <div class="panel ruhe-einladung">
-  <div><h2>Dein Ruheraum</h2><p>Eine Bucht am Meer, die mit der Tageszeit lebt. Mit Wellen, Regen oder Kaminfeuer, so leise wie du magst.</p></div>
+ <div class="panel ruhe-einladung herzstueck" id="ruheEinladung" tabindex="-1">
+  <div><h2>Dein Ruheraum</h2><p>Eine Bucht am Meer, eine Terrasse im Morgenlicht, ein stiller Innenhof. Mit Wellen, Regen oder Kaminfeuer, so leise wie du magst, und auf Wunsch mit einer kleinen Gedankenreise.</p></div>
   <button class="kopf-knopf" data-ruheraum>Ruheraum öffnen</button>
  </div>
- <div class="panel center"><h2>Ruhig ein- und ausatmen</h2><p class="muted">Atme ganz natürlich. Du musst den Atem nicht anhalten. Die Übung dauert etwa zwei Minuten und endet von selbst.</p>
-  <div class="row breath-types" role="group" aria-label="Art der Atemübung"><button class="ghost" data-action="setBreathType" data-type="ruhig" aria-pressed="true">Ruhig atmen</button><button class="ghost" data-action="setBreathType" data-type="lang" aria-pressed="false">Länger ausatmen</button></div>
+ <div class="panel center"><h2>Ruhig ein- und ausatmen</h2><p class="muted">Atme ganz natürlich. Die Sonne geht mit deinem Atem auf und wieder unter. Die Übung endet von selbst.</p>
+  <div class="row breath-types" role="group" aria-label="Art der Atemübung"><button class="ghost" data-action="setBreathType" data-type="ruhig" aria-pressed="true">Ruhig atmen</button><button class="ghost" data-action="setBreathType" data-type="lang" aria-pressed="false">Länger ausatmen</button><button class="ghost" data-action="setBreathType" data-type="weit" aria-pressed="false">Langsam und weit</button></div>
+  <div class="row atem-dauer"><label for="breathDauer">Dauer</label><select id="breathDauer" class="field klang-zeit"><option value="1">1 Minute</option><option value="2" selected>2 Minuten</option><option value="5">5 Minuten</option></select></div>
   <p id="breathInfo" class="muted"></p>
-  <div class="breath" id="breath" aria-live="polite">Bereit?</div><p id="breathText">Starte eine kurze, freiwillige Übung.</p><button id="breathBtn" data-action="toggleBreath">Übung starten</button></div>
+  <div class="atem-buehne"><div class="breath" id="breath" aria-live="polite">Bereit?</div><div class="atem-meer" aria-hidden="true"><i></i><i></i><i></i></div></div><p id="breathText">Starte eine kurze, freiwillige Übung.</p><button id="breathBtn" data-action="toggleBreath">Übung starten</button></div>
  <div class="panel">
   <h2>Im Moment ankommen</h2>
   <p id="senseStep" class="sense-step" aria-live="polite">Eine Übung ohne Atemfokus: Du lenkst deine Aufmerksamkeit Schritt für Schritt auf deine Sinne.</p>
@@ -320,10 +353,21 @@
 </section>
 
 <section id="progress" class="page hidden">
- <div class="eyebrow">Ohne Bewertung</div><h1 class="h1">Meine Entwicklung</h1><p class="sub">Ein ruhiger Rückblick auf deine eigenen Einträge und Beobachtungen.</p>
+ <div class="eyebrow">Ohne Bewertung</div><h1 class="h1">Rückblick &amp; Garten</h1><p class="sub">Das hier ist dein Leben, nicht deine Leistung. Schau in Ruhe, was da war.</p>
  <div class="section-photo">
   <img src="img/terrasse-700.webp" width="700" height="394" loading="lazy" decoding="async" alt="Ein weiter Blick">
   <div><strong>Ein weiter Blick</strong><span>Deine Entwicklung darf ganz leise sein.</span></div>
+ </div>
+ <div class="panel weekly-review herzstueck" id="weeklyPanel" tabindex="-1">
+  <div class="garten-kopf"><div><div class="eyebrow">Sieben Tage, sanft betrachtet</div><h2 class="m0">Dein Wochenrückblick</h2></div><div class="garten-blaettern"><button class="ghost" id="wocheZurueck" data-action="wocheZurueck" aria-label="Sieben Tage früher">‹</button><b id="wocheName" aria-live="polite"></b><button class="ghost" id="wocheVor" data-action="wocheVor" aria-label="Sieben Tage später">›</button></div></div>
+  <div id="weeklySummary" class="weekly-summary"></div>
+  <label for="weeklyNote"><b>Was möchtest du aus dieser Woche mitnehmen?</b></label>
+  <textarea id="weeklyNote" class="field mt7" rows="3" placeholder="Ein schöner Moment, ein Satz, ein Gedanke für die nächsten Tage …"></textarea>
+  <div class="row between mt12">
+   <span id="weeklyStatus" class="muted" aria-live="polite">Ein Gedanke je Kalenderwoche. Frühere bleiben erhalten.</span>
+   <button id="weeklySaveBtn" data-action="saveWeeklyNote">Wochen-Gedanken speichern</button>
+  </div>
+  <div id="weeklySaved" class="weekly-saved"></div>
  </div>
  <div class="panel" id="gartenPanel">
   <div class="garten-kopf"><h2 class="m0">Dein Garten</h2><div class="garten-blaettern"><button class="ghost" id="gartenZurueck" aria-label="Voriger Monat">‹</button><b id="gartenMonat" aria-live="polite"></b><button class="ghost" id="gartenVor" aria-label="Nächster Monat">›</button></div></div>
@@ -331,7 +375,7 @@
   <div class="garten-rahmen" id="gartenBild"></div>
   <p class="m0" id="gartenInfo"></p>
   <p class="muted garten-text" id="gartenText" aria-live="polite"></p>
-  <details><summary>Was wächst hier?</summary><p class="muted">Tagebucheintrag: eine Blume · Tagesrückblick: Lavendel · Tagesbefinden: Gras, für jeden Tag gleich · Wochen-Gedanke: ein Olivenbaum · Lieblingsgedanke: ein Schmetterling, nachts ein Glühwürmchen · heute erledigter kleiner Schritt: ein Kiesel auf dem Weg. Tippe eine Pflanze an, um zu sehen, woraus sie gewachsen ist.</p></details>
+  <details><summary>Was wächst hier?</summary><p class="muted">Tagebucheintrag: eine Blume · Tagesrückblick: Lavendel · Tagesbefinden: Gras, für jeden Tag gleich · Wochen-Gedanke: ein Olivenbaum · Lieblingsgedanke: ein Schmetterling, nachts ein Glühwürmchen · kleiner Schritt: ein Kiesel auf dem Weg · die kleinen Dinge: Zitronen am Zitronenbaum. Jahreszeiten und Licht wechseln von selbst. Tippe eine Pflanze an, um zu sehen, woraus sie gewachsen ist.</p></details>
  </div>
  <div class="panel" id="jahrPanel">
   <div class="garten-kopf"><h2 class="m0">Dein Jahr in Farben</h2><div class="garten-blaettern"><button class="ghost" id="jahrZurueck" aria-label="Voriges Jahr">‹</button><b id="jahrName" aria-live="polite"></b><button class="ghost" id="jahrVor" aria-label="Nächstes Jahr">›</button></div></div>
@@ -339,22 +383,7 @@
   <ul class="jahr-legende"><li><i class="jahr-0"></i>Guter Tag</li><li><i class="jahr-1"></i>Durchwachsen</li><li><i class="jahr-2"></i>Schwer</li><li><i class="jahr-3"></i>Sehr schwer</li></ul>
   <p class="muted garten-text" id="jahrText" aria-live="polite"></p>
  </div>
- <div class="panel"><h2>Deine letzten Tagesrückmeldungen</h2><div id="moodHistory" class="muted">Noch keine Rückmeldungen gespeichert.</div></div>
- <div class="panel"><h2>Deine Tagebucheinträge</h2><div id="entryCount">0 Einträge</div></div>
- <div class="panel weekly-review herzstueck" id="weeklyPanel" tabindex="-1">
-  <div class="eyebrow">Sieben Tage – in deinem Tempo</div>
-  <h2>Dein Wochenrückblick</h2>
-  <p class="muted">Ein sanfter Blick zurück. Keine Punkte, keine Ziele und kein Vergleich. Nur das, was du selbst festgehalten hast.</p>
-  <div id="weeklySummary" class="weekly-summary">Dein Rückblick wird hier angezeigt, sobald du Einträge oder Tagesrückblicke gesammelt hast.</div>
-  <label for="weeklyNote"><b>Was möchtest du aus dieser Woche mitnehmen?</b></label>
-  <p class="muted m0">Pro Kalenderwoche kannst du einen Gedanken festhalten. Frühere Wochen bleiben erhalten.</p>
-  <textarea id="weeklyNote" class="field mt7" rows="3" placeholder="Vielleicht ein schöner Moment, etwas das du geschafft hast, oder ein Gedanke für die kommende Woche …"></textarea>
-  <div class="row between mt12">
-   <span id="weeklyStatus" class="muted" aria-live="polite">Deine Notiz bleibt lokal in diesem Browser.</span>
-   <button id="weeklySaveBtn" data-action="saveWeeklyNote">Wochen-Gedanken speichern</button>
-  </div>
-  <div id="weeklySaved" class="weekly-saved"></div>
- </div>
+ <div class="panel"><h2>Wie sich deine Tage angefühlt haben</h2><div id="moodHistory" class="muted">Noch keine Rückmeldungen gespeichert.</div></div>
  <div class="panel"><h2>Deine kleinen Tagesrückblicke</h2><p class="muted">Nur für dich. Es gibt hier nichts zu bewerten.</p><div id="reflectionHistory">Noch keine Rückblicke gespeichert.</div></div>
 </section>
 
@@ -366,6 +395,7 @@
  <div class="panel">
   <h2>Sicherung</h2>
   <p>Deine Daten gibt es nur auf diesem Gerät. Wenn du den Browser zurücksetzt, das Gerät wechselst oder es verlierst, hilft nur eine Sicherungsdatei. Speichere sie zum Beispiel auf einem USB-Stick.</p>
+  <p class="muted" id="letzteSicherung"></p>
   <div class="row"><button data-priv="sicherungVerschluesselt">Verschlüsselte Sicherung speichern</button><button class="ghost" data-priv="sicherungLesbar">Lesbare Sicherung (Klartext)</button></div>
  </div>
  <div class="panel">
@@ -381,14 +411,14 @@
  </div>
  <div class="panel danger-zone">
   <h2>Alle Daten löschen</h2>
-  <p>Entfernt Tagebuch, Rückblicke, Tagesbefinden, Profil, kleine Schritte, Lieblingsgedanken und deinen persönlichen Code vollständig von diesem Gerät.</p>
+  <p>Entfernt Tagebuch, Rückblicke, Tagesbefinden, Profil, kleine Dinge, kleine Schritte, Lieblingsgedanken und deinen persönlichen Code vollständig von diesem Gerät.</p>
   <button class="danger" data-priv="allesLoeschen">Alle Daten löschen …</button>
  </div>
  <div class="panel">
   <h2>Datenschutzhinweise</h2>
   <p class="muted">Entwurf – vor der Veröffentlichung rechtlich zu prüfen.</p>
   <h3>Was LIFE speichert</h3>
-  <p>Nur das, was du selbst einträgst: Tagebucheinträge, Tagesbefinden, Tages- und Wochenrückblicke, Profilangaben, kleine Schritte und Lieblingsgedanken. Gespräche mit dem Begleiter werden nicht gespeichert und sind nach dem Schließen oder Löschen des Gesprächs weg.</p>
+  <p>Nur das, was du selbst einträgst: Tagebucheinträge, Tagesbefinden, Tages- und Wochenrückblicke, Profilangaben, kleine Schritte (auch, welche du an welchem Tag abgehakt hast), angetippte kleine Dinge des Tages, Lieblingsgedanken und angefangene Texte, damit bei einer Unterbrechung nichts verloren geht. Dazu kommen Einstellungen wie Darstellung, Klänge und der Zeitpunkt deiner letzten Sicherung. Gespräche mit dem Begleiter werden nicht gespeichert und sind nach dem Schließen oder Löschen des Gesprächs weg.</p>
   <h3>Wo die Daten liegen</h3>
   <p>Ausschließlich auf deinem Gerät, im Speicher deines Browsers. LIFE sendet keine persönlichen Daten an Kaul Digital oder an Dritte. Es gibt keine Werbung, keine Tracker, keine Analyse-Werkzeuge und keine KI-Anbindung. Eine technische Sicherheitsrichtlinie verhindert zusätzlich, dass die App Daten an fremde Server sendet.</p>
   <h3>Wie die Daten geschützt sind</h3>
@@ -401,6 +431,8 @@
   <p>Der Beginn der Testphase und – nach dem Kauf – dein Lizenzschlüssel werden auf deinem Gerät gespeichert. Der Schlüssel enthält nur eine Lizenznummer und das Kaufdatum, keinen Namen und keine E-Mail-Adresse. Die Prüfung findet vollständig auf deinem Gerät statt; es wird nichts übertragen. Für den Kauf selbst gelten die Datenschutzbestimmungen der Verkaufsplattform.</p>
   <h3>Links nach außen</h3>
   <p>Links zur TelefonSeelsorge öffnen sich nur, wenn du sie anklickst. Dabei gelten die Datenschutzbestimmungen der jeweiligen Seite. Telefonnummern wählt dein Telefon direkt.</p>
+  <h3>Anbieter</h3>
+  <p>LIFE ist ein Angebot von Kaul Digital. <a href="https://www.kaul-digital.com/about/" target="_blank" rel="noopener noreferrer">Impressum</a> · <a href="https://www.kaul-digital.com/j/privacy/" target="_blank" rel="noopener noreferrer">Datenschutzerklärung der Internetseite</a>. Die Links öffnen sich im Browser und brauchen Internet.</p>
   <h3>Deine Rechte</h3>
   <p>Du kannst deine Daten jederzeit ansehen, als Datei sichern und vollständig löschen – alles direkt in LIFE, ohne jemanden fragen zu müssen.</p>
  </div>
@@ -418,15 +450,15 @@
   <div class="panel"><h2>TelefonSeelsorge (Deutschland)</h2><p>Kostenlos, anonym und rund um die Uhr erreichbar.</p><div class="safety-actions"><a class="btn-call call-calm" href="tel:08001110111">☎ 0800 111 0 111</a><a class="btn-call call-calm" href="tel:08001110222">☎ 0800 111 0 222</a><a class="btn-call call-calm" href="tel:116123">☎ 116 123</a></div></div>
  </div>
 </section>
-<footer>LIFE – Dein Begleiter · Version 1.1.0 · Kaul Digital · Kein Medizinprodukt und kein Ersatz für Therapie oder ärztliche Hilfe · Deine Daten bleiben auf diesem Gerät</footer>
+<footer><p class="fuss-zeile">LIFE – Ein bisschen mehr Leben.</p><p>Version 2.0.0 · Kaul Digital · <a href="https://www.kaul-digital.com/about/" target="_blank" rel="noopener noreferrer">Impressum</a> · <a href="https://www.kaul-digital.com/j/privacy/" target="_blank" rel="noopener noreferrer">Datenschutz</a></p><p>Kein Medizinprodukt und kein Ersatz für Therapie oder ärztliche Hilfe. Deine Daten bleiben auf diesem Gerät.</p></footer>
 </main>
 <div class="klang-anzeige hidden" id="klangAnzeige"><span class="klang-wellen" aria-hidden="true"><i></i><i></i><i></i></span><span id="klangAnzeigeText">Klänge laufen</span><button class="secondary" id="klangAus">Aus</button></div>
 <nav class="bottom-nav" aria-label="Schnellnavigation">
- <button data-page="home" aria-current="page"><span aria-hidden="true">⌂</span>Zuhause</button>
- <button data-page="diary"><span aria-hidden="true">▤</span>Tagebuch</button>
- <button data-page="companion"><span aria-hidden="true">♡</span>Begleiter</button>
- <button data-page="progress"><span aria-hidden="true">⌁</span>Rückblick</button>
- <button id="mehrBtn" aria-expanded="false" aria-controls="hauptNav"><span aria-hidden="true">☰</span>Mehr</button>
+ <button data-page="home" aria-current="page"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-zuhause"/></svg>Zuhause</button>
+ <button data-page="diary"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-buch"/></svg>Tagebuch</button>
+ <button data-page="companion"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-gespraech"/></svg>Begleiter</button>
+ <button data-page="progress"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-zweig"/></svg>Rückblick</button>
+ <button id="mehrBtn" aria-expanded="false" aria-controls="hauptNav"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-menue"/></svg>Mehr</button>
 </nav>
 </div>
 <script src="js/inhalte.js"></script>
@@ -442,6 +474,7 @@
 <script src="js/klang.js"></script>
 <script src="js/ruheraum.js"></script>
 <script src="js/garten.js"></script>
+<script src="js/wochenrueckblick.js"></script>
 <script src="js/erlebnis.js"></script>
 <script src="js/app.js"></script>
 <script src="js/datenschutz-ui.js"></script>

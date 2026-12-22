@@ -1,0 +1,291 @@
+/* LIFE – Dein Begleiter · Premium Edition, ab 2.0 (Kaul Digital)
+ * Wird nach app.css und erlebnis.css geladen und legt die mediterrane Gestaltung darüber:
+ * Sand, Olive, Terrakotta. Schriften kommen vom Gerät (kein Nachladen aus dem Internet). */
+:root{
+ --cream:#f7f1e6;--beige:#eadfcd;--sage:#97a27c;--deep:#55633f;--brown:#7b5a44;--terra:#a44c2c;--ink:#332f29;--muted:#665e51;--white:#fffdf8;--line:#e7dcc9;
+ --flaeche:#fffdf8;--sand:#f1e7d6;--olive-hell:#ecefdf;--terra-hell:#f8e8dd;--fokus:#b8693f;
+ --shadow:0 1px 2px #5a43280a,0 14px 34px #5a432812;
+ --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua","URW Palladio L",Georgia,serif
+}
+body{font-family:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",sans-serif;font-size:16.5px;line-height:1.6;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+.ico-vorrat{position:absolute;width:0;height:0;overflow:hidden}
+.ico{width:1.45em;height:1.45em;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;display:block}
+
+/* ===== Schrift ===== */
+.h1,.panel h2,.abschnitt,.daily-thought blockquote,.erinnerung blockquote,.brand,.section-photo strong,.meer-text h2,.schreib-impuls,.lock .h1{font-family:var(--serif);font-weight:500;letter-spacing:-.01em}
+.h1{font-size:clamp(32px,4.6vw,50px);line-height:1.12;letter-spacing:-.02em}
+.panel h2{font-size:clamp(23px,2.6vw,28px);line-height:1.25;margin:0 0 8px;overflow-wrap:break-word}
+.panel h3{font-size:16px;margin:0}
+.abschnitt{font-size:clamp(23px,2.6vw,28px);line-height:1.25;margin:40px 0 14px}
+.muted{font-size:14.5px}
+.eyebrow{color:var(--terra);font-size:12.5px;font-weight:650;letter-spacing:.09em;margin:0 0 6px}
+.sub{font-size:17px}
+.brand{font-size:30px;font-weight:500;letter-spacing:.02em}.brand span{color:var(--terra)}
+
+/* ===== Flächen und Knöpfe ===== */
+.panel{background:var(--flaeche);border-color:var(--line);border-radius:24px;padding:28px;margin:20px 0}
+button,label.file-btn,.btn-link{border-radius:99px;padding:11px 20px;font-weight:600}
+button.secondary{background:var(--olive-hell);color:#46532f}
+button.ghost{border-color:#d3c5ab;color:var(--deep)}
+@media(hover:hover){button:hover{background:#475434}button.secondary:hover{background:#dfe5cc}button.ghost:hover{background:#f3ebdc}button.danger:hover{background:#74423a}}
+button:disabled:hover{background:var(--deep)}
+.field{border-color:#d9ccb5;border-radius:16px;background:var(--flaeche);font-size:16px}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,a:focus-visible,summary:focus-visible,.chat:focus-visible,.herzstueck:focus-visible,label.file-btn:focus-within,.skip-link:focus,.klang-regler:focus-visible{outline-color:var(--fokus)}
+.pill{background:var(--sand);color:#64503c}
+.notice{background:var(--terra-hell);border-left-color:var(--terra);font-size:14.5px}
+.herzstueck,.small-things.herzstueck,.weekly-review.herzstueck{border-top:1px solid var(--line)}
+.btn-link{background:var(--terra)}.btn-link:hover{background:#873c21}
+footer{text-align:center;margin-top:56px;line-height:1.7;font-size:13px}footer p{margin:2px 0}
+footer a,.panel p a:not([class]){color:var(--deep);text-underline-offset:3px;display:inline-block;padding:10px 4px;min-height:44px}
+.fuss-zeile{font-family:var(--serif);font-size:18px;color:var(--ink)}
+.toast{border-radius:99px;padding:13px 22px;background:#3a352d}
+
+/* ===== Seitenleiste ===== */
+.side{background:var(--flaeche);padding:30px 18px;overflow-y:auto}
+.nav button{display:flex;align-items:center;gap:12px;border-radius:14px;padding:11px 14px;color:#4c463b;font-weight:550}
+.nav button.active,.nav button:hover{background:var(--olive-hell);color:#46532f}
+.side-note{position:static;margin:32px 6px 0;font-size:13.5px;line-height:1.6}
+.help-fab{background:var(--terra);gap:7px}.help-fab:hover,.help-fab:focus-visible{background:#873c21;outline-color:var(--fokus)}
+main{padding-bottom:90px}
+
+/* ===== Startseite: Kopf ===== */
+.kopf{color:var(--ink);background:none;box-shadow:none;border-radius:0;min-height:0;display:block;overflow:visible;margin-bottom:0}
+.kopf:after{content:none}
+.kopf-rahmen{border-radius:28px;overflow:hidden;aspect-ratio:1400/690;background:var(--beige);box-shadow:var(--shadow)}
+.kopf-foto{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 40%}
+.kopf.nachts .kopf-foto{filter:brightness(.58) saturate(.8)}
+.kopf-text{position:relative;z-index:1;background:var(--cream);border-radius:28px;max-width:640px;width:calc(100% - 48px);margin:-104px auto 0;padding:34px 40px 6px;text-align:center;text-shadow:none}
+.kopf .eyebrow{color:var(--terra)}
+.kopf .h1{font-family:var(--serif);font-weight:500;color:var(--ink);margin:4px 0 12px;overflow-wrap:anywhere}
+.kopf .sub{color:var(--muted);margin:0 auto}
+.kopf-botschaft{font-family:var(--serif);font-size:clamp(19px,2.1vw,23px);line-height:1.4;margin:0 0 4px;color:var(--deep)}
+.kopf .pill{top:14px;left:14px;background:#fffdf8f2;color:#64503c;font-size:13px}
+
+/* ===== Tagesgedanke ===== */
+.daily-thought{background:none;border:0;box-shadow:none;text-align:center;padding:52px 20px 44px;margin:0;overflow:visible}
+.daily-thought:after{content:none}
+.daily-thought>.ico{margin:0 auto 14px;width:34px;height:34px;color:var(--sage)}
+.daily-thought .daily-label{color:var(--muted);font-size:14.5px;letter-spacing:0;text-transform:none;font-weight:500}
+.daily-thought blockquote{font-family:var(--serif);font-size:clamp(26px,3.7vw,40px);line-height:1.32;color:var(--ink);max-width:22em;margin:14px auto 22px;text-wrap:balance}
+.quote-actions{justify-content:center;margin-top:0}
+
+/* ===== Befinden ===== */
+.moods{gap:12px;margin-top:14px}
+.mood{background:var(--sand);border:2px solid transparent;border-radius:20px;padding:16px 8px;font-weight:600}
+.mood span{font-size:26px;margin-bottom:5px;color:var(--terra)}.mood span .ico{margin:auto}
+.mood.selected{background:var(--olive-hell);border-color:var(--deep)}
+@media(hover:hover){.mood:hover{background:#eadfca}.mood.selected:hover{background:#e3e8d2}}
+
+/* ===== Auswahlkarten ===== */
+.herz{grid-template-columns:repeat(3,1fr);gap:14px;margin:0 0 28px}.herz .abschnitt{grid-column:1/-1;margin-bottom:0}
+.herz-karte,.herz-karte:nth-child(odd){border:1px solid var(--line);border-radius:22px;background:var(--flaeche);padding:20px;gap:2px}
+.herz-karte b{font-size:17px}.herz-karte small{font-size:14.5px}
+.herz-symbol{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:var(--olive-hell);color:var(--deep);font-size:18px;margin-bottom:10px}
+.herz-karte:nth-of-type(even) .herz-symbol{background:var(--terra-hell);color:var(--terra)}
+@media(hover:hover){.herz-karte:hover{background:var(--flaeche);border-color:#d3c5ab}}
+
+/* ===== Kleine Dinge ===== */
+.small-things{background:var(--sand);border-color:transparent}
+.small-things h2{font-family:var(--serif);color:var(--ink);font-size:clamp(23px,2.6vw,28px)}
+.little-moments{gap:12px}
+.little-moment{background:var(--flaeche);border:2px solid transparent;border-radius:18px;padding:15px 16px;grid-template-columns:30px 1fr;column-gap:13px;text-align:left;color:var(--ink);font-weight:400;min-height:76px;align-content:center}
+.little-moment>.ico{grid-row:span 2;align-self:center;width:28px;height:28px;color:var(--terra)}
+.little-moment b{font-size:16px;color:var(--ink);font-weight:600}.little-moment small{font-size:14px;margin-top:1px}
+.little-moment.an{border-color:var(--deep);background:var(--olive-hell)}.little-moment.an>.ico{color:var(--deep)}
+@media(hover:hover){.little-moment:hover{background:#fffaf0}.little-moment.an:hover{background:#e3e8d2}}
+.small-things-note{border-top:0;padding-top:0;color:var(--muted);font-size:14.5px;min-height:1.6em}
+
+/* ===== Fenster zum Meer ===== */
+.meer-fenster{position:relative;isolation:isolate;overflow:hidden;border-radius:28px;min-height:360px;margin:28px 0;display:flex;align-items:flex-end;color:#fff;background:linear-gradient(180deg,#3f6f93,#a9c4c4 60%,#2d6478 61%,#1f4d60)}
+.meer-fenster:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,#0c181ee0 0%,#0c181eb8 34%,transparent 72%)}
+.meer-text{background:#0c181eb3;border-radius:22px;margin:16px;padding:22px 26px}.meer-text h2{margin:0 0 4px;font-size:clamp(25px,3vw,32px);line-height:1.2}.meer-text p{margin:0 0 16px}
+.kopf-knopf{background:#fffdf8;color:#3a432b}
+@media(hover:hover){.kopf-knopf:hover{background:#f1e7d6}}
+
+/* ===== Fotoorte ===== */
+.photo-strip{gap:14px;margin:0 0 28px}
+button.photo-card{position:relative;padding:0;border:0;border-radius:22px;aspect-ratio:4/3;background:var(--beige);overflow:hidden;box-shadow:var(--shadow)}
+button.photo-card img{width:100%;height:100%;object-fit:cover}
+button.photo-card span{position:absolute;left:10px;bottom:10px;background:#fffdf8f2;color:#3a352d;padding:7px 15px;border-radius:99px;font-weight:600;font-size:14.5px}
+.section-photo{display:block;position:relative;padding:0;border:0;border-radius:26px;overflow:hidden;margin:20px 0 24px;background:var(--beige)}
+.section-photo img{width:100%;height:clamp(170px,24vw,270px);border-radius:0;object-position:50% 45%}
+.section-photo>div{position:absolute;left:14px;bottom:14px;max-width:calc(100% - 28px);background:#fffdf8f2;border-radius:18px;padding:11px 18px}
+.section-photo strong{color:#3a352d;font-size:18px;margin:0}.section-photo span{color:#5d5548;font-size:14.5px}
+.lieblinge summary{justify-content:space-between;gap:12px;color:var(--ink);list-style:none}
+.lieblinge summary::-webkit-details-marker{display:none}.h2-klein{font-family:var(--serif);font-size:22px;font-weight:500}
+.erinnerung{border-left:1px solid var(--line);background:var(--terra-hell);border-color:transparent}
+.erinnerung blockquote{font-family:var(--serif);font-size:clamp(21px,2.8vw,28px)}
+
+/* ===== Gespräch ===== */
+.chat{background:var(--sand);border:0;border-radius:22px;height:min(56vh,460px);padding:18px;overscroll-behavior:contain}
+.bubble{border-radius:20px;padding:12px 17px;line-height:1.55;overflow-wrap:anywhere;animation:sanft-auf .35s ease both}
+.bot{background:var(--flaeche);border-bottom-left-radius:6px}.user{background:#dfe5ca;border-bottom-right-radius:6px}
+.bubble.wartet{display:flex;gap:5px;align-items:center;width:max-content;min-height:46px}
+.bubble.wartet i{width:7px;height:7px;border-radius:50%;background:var(--sage);animation:warten 1.2s ease-in-out infinite}.bubble.wartet i:nth-child(2){animation-delay:.18s}.bubble.wartet i:nth-child(3){animation-delay:.36s}
+@keyframes warten{0%,60%,100%{opacity:.35;transform:none}30%{opacity:1;transform:translateY(-4px)}}
+.weekly-saved .entry{background:none}
+
+/* ===== Kleine Schritte ===== */
+.einladung{background:var(--terra-hell);border-color:transparent;text-align:center;padding:34px 24px}
+.einladung .row{justify-content:center}
+.einladung-text{font-family:var(--serif);font-size:clamp(24px,3.2vw,33px);line-height:1.3;margin:6px auto 20px;max-width:20em;text-wrap:balance}
+div.task{padding:4px 0;gap:6px;cursor:default}
+div.task>label{display:flex;align-items:center;gap:14px;flex:1;min-width:0;min-height:48px;cursor:pointer;overflow-wrap:anywhere}
+.task input[type=checkbox]{appearance:none;-webkit-appearance:none;width:28px;height:28px;border:2px solid #a89d86;border-radius:50%;background:var(--flaeche);display:grid;place-items:center;transition:background-color .2s,border-color .2s}
+.task input[type=checkbox]:before{content:"";width:12px;height:6px;border:solid #fff;border-width:0 0 2.5px 2.5px;transform:translateY(-1.5px) rotate(-45deg) scale(0);transition:transform .2s}
+.task input[type=checkbox]:checked{background:var(--deep);border-color:var(--deep)}.task input[type=checkbox]:checked:before{transform:translateY(-1.5px) rotate(-45deg) scale(1)}
+.task-remove{border:0;font-size:20px;font-weight:400;color:var(--muted);padding:5px}
+.getan{background:var(--olive-hell);border-color:transparent}.getan .task{border-color:#d6dcc2}
+.schritt-status{min-height:44px;text-align:center;font-family:var(--serif);font-size:20px;margin:10px 0}
+.schritt-status button{font-family:"Segoe UI",system-ui,sans-serif;font-size:15px;margin-left:8px}
+
+/* ===== Ruhe finden ===== */
+.atem-dauer{justify-content:center;margin-top:12px}.atem-dauer label{font-weight:600}
+.breath-types button[aria-pressed="true"]{background:var(--olive-hell);border:2px solid var(--deep)}
+.atem-buehne{position:relative;isolation:isolate;overflow:hidden;border-radius:26px;height:min(420px,96vw);margin:18px 0 14px;display:grid;place-items:center;background:linear-gradient(180deg,#f6d9b4 0%,#fbe9cf 46%,#fdf3e0 64%)}
+.atem-buehne .breath{width:142px;height:142px;margin:0;transform:translateY(34px) scale(.92);background:radial-gradient(circle at 40% 34%,#fff6dc,#f9d998 62%,#f2bd72);color:#4b3218;font-family:var(--serif);font-size:20px;font-weight:600;transition-timing-function:ease-in-out;z-index:1}
+.atem-buehne .breath.go{transform:translateY(-44px) scale(1.24)}
+.atem-buehne .breath:before,.atem-buehne .breath:after{background:#ffd98a40}
+.atem-meer{position:absolute;inset:66% 0 0;z-index:2;background:linear-gradient(180deg,#5f9aa3e6,#2f6b7b);pointer-events:none}
+.atem-meer i{position:absolute;left:-20%;width:140%;height:9px;border-radius:50%;background:#ffffff3d;animation:atem-welle 9s ease-in-out infinite}
+.atem-meer i:nth-child(1){top:14%}.atem-meer i:nth-child(2){top:42%;animation-delay:-3s;opacity:.7}.atem-meer i:nth-child(3){top:72%;animation-delay:-6s;opacity:.5}
+@keyframes atem-welle{0%,100%{transform:translateX(-4%)}50%{transform:translateX(5%) translateY(4px)}}
+.ruhe-einladung{background:linear-gradient(120deg,#27414f,#3c5a5e 48%,#8a4c33)}.ruhe-einladung h2{font-family:var(--serif)}
+.ruhe-foto{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;animation:ruhe-zoom 90s ease-in-out infinite alternate}
+@keyframes ruhe-zoom{from{transform:scale(1.02)}to{transform:scale(1.22) translate(-2%,-1.5%)}}
+.ruhe-reise{position:absolute;left:50%;top:34%;transform:translate(-50%,-50%);z-index:1;width:min(640px,calc(100vw - 40px));margin:0;text-align:center;font-family:var(--serif);font-size:clamp(24px,4vw,36px);line-height:1.35;color:#fff;background:#0c181e9c;border-radius:28px;padding:24px 28px;text-wrap:balance}
+.ruhe-reise.da{animation:reise-satz 11s ease both}
+@keyframes reise-satz{0%{opacity:0}14%{opacity:1}86%{opacity:1}100%{opacity:0}}
+dialog.ruheraum[data-ort=kueste],dialog.ruheraum[data-ort=terrasse],dialog.ruheraum[data-ort=innenhof],dialog.ruheraum[data-ort=dorf]{background:#2a2118}
+
+/* ===== Wochenrückblick ===== */
+.weekly-summary{background:none;padding:0;margin:20px 0 26px;color:var(--ink)}
+.weekly-summary h3{display:flex;align-items:center;gap:9px;font-size:17px;margin:26px 0 10px}.weekly-summary h3 .ico{color:var(--terra)}
+.weekly-summary ul{list-style:none;padding:0;margin:0}
+.woche-momente{display:grid;gap:10px}
+.woche-momente li{background:var(--terra-hell);border-radius:20px;padding:16px 18px;display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center}
+.woche-momente q{font-family:var(--serif);font-size:19px;line-height:1.4;grid-column:1/-1;overflow-wrap:anywhere;quotes:"„" "“"}
+button.klein{padding:6px 13px;font-size:13.5px;font-weight:550}
+.weekly-summary .woche-marken{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.woche-marken li{background:var(--sand);border-radius:99px;padding:8px 16px;font-size:15px;overflow-wrap:anywhere}.woche-marken.gruen li{background:var(--olive-hell)}
+.weekly-summary .woche-saetze{margin-top:12px}.woche-saetze li{padding:3px 0}
+ul.mood-week{gap:8px}
+.weekly-summary ul.mood-week{margin-top:4px}
+ul.mood-week li{position:relative;background:var(--sand);border:0;border-radius:16px;padding:12px 4px;align-items:center;font-size:13.5px;gap:6px}
+ul.mood-week li.hat-wert{background:var(--olive-hell);color:#46532f}
+ul.mood-week li>.ico,ul.mood-week li>i{width:26px;height:26px}ul.mood-week li>i:after{content:"";display:block;width:6px;height:6px;margin:10px;border-radius:50%;background:#bfb295}
+ul.mood-week li b{font-size:13px;font-weight:550}
+ul.mood-week em{position:absolute;top:7px;right:7px;width:9px;height:9px;border-radius:50%;background:#dd9b2c}
+.woche-abschluss{margin-top:26px;border-radius:24px;padding:26px 28px;background:var(--olive-hell);text-align:center}
+.woche-abschluss b{color:var(--deep);font-size:15px}.woche-abschluss p{font-family:var(--serif);font-size:clamp(20px,2.5vw,25px);line-height:1.45;margin:8px auto 4px;max-width:28em;text-wrap:pretty}.woche-abschluss button{margin-top:12px}
+.woche-abschluss.ton-schwer{background:var(--sand)}
+
+/* ===== Garten ===== */
+.garten-rahmen{border-radius:24px;margin-top:18px}
+.garten-treiben{animation:garten-treiben 17s linear infinite}
+@keyframes garten-treiben{0%{transform:translate(0,0) rotate(0);opacity:0}8%{opacity:1}50%{transform:translate(46px,230px) rotate(190deg)}92%{opacity:1}100%{transform:translate(18px,470px) rotate(380deg);opacity:0}}
+.garten-licht{animation:garten-licht 9s ease-in-out infinite}
+@keyframes garten-licht{0%,100%{opacity:0;transform:none}50%{opacity:1;transform:translate(16px,-30px)}}
+.garten-boot{animation:garten-boot 40s ease-in-out infinite alternate}
+@keyframes garten-boot{to{transform:translate(-110px,3px)}}
+.garten-blaettern b{min-width:118px}
+.jahr-tag{--jleer:#eee4d2}
+
+/* ===== Handy ===== */
+@media(max-width:760px){
+ body{font-size:17px}
+ .field{font-size:17px} /* ab 16 px zoomt iOS beim Tippen nicht hinein */
+ main{padding:0 16px calc(118px + env(safe-area-inset-bottom))}
+ .side{overflow:visible;padding:8px 116px 8px 20px;background:var(--cream);border-bottom:0}
+ .brand{font-size:27px}
+ .help-fab{top:8px;min-height:44px}
+ .page{padding-top:8px}
+ .panel{padding:22px 20px;border-radius:22px;margin:16px 0}
+ .kopf{margin-top:0}
+ .kopf-rahmen{aspect-ratio:1/1;max-height:52vh;width:100%;border-radius:24px}
+ .kopf-text{margin-top:-46px;width:calc(100% - 20px);padding:22px 14px 0;border-radius:24px}
+ .kopf .pill{top:12px;left:12px}
+ .daily-thought{padding:44px 4px 36px}
+ .moods{gap:10px}.mood{padding:15px 6px}
+ .herz{grid-template-columns:1fr 1fr;gap:11px}.herz-karte,.herz-karte:nth-child(odd){padding:16px}
+ .herz-karte b{font-size:16.5px;line-height:1.3;hyphens:auto}.herz-karte small{font-size:14px}
+ .abschnitt{margin-top:34px}
+ .photo-strip{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -16px 24px;padding:0 16px 6px;scrollbar-width:none}
+ .photo-strip::-webkit-scrollbar{display:none}
+ button.photo-card,.photo-card:last-child{display:block;flex:0 0 78%;scroll-snap-align:center}
+ .meer-fenster{min-height:380px;border-radius:24px}.meer-text{margin:12px;padding:18px 20px}
+ .row.between>button,.panel form .row.between>button{flex:1 1 auto}
+ .section-photo img{height:44vw}
+ .chat{height:min(54vh,480px);padding:14px}.bubble{max-width:92%}
+ .garten-kopf{gap:8px}
+ .garten-blaettern{width:100%;justify-content:space-between}
+ .bottom-nav{background:#fffdf8f5;border-top-color:var(--line);box-shadow:0 -6px 24px #5a43280f}
+ .bottom-nav button{font-size:12.5px;gap:3px;border-radius:16px;padding:6px 2px;color:#5b5346}
+ .bottom-nav button .ico{width:25px;height:25px}
+ .bottom-nav button.active,.bottom-nav button[aria-expanded="true"]{background:var(--olive-hell);color:#46532f;font-weight:650}
+ body.menue-offen .side .nav{background:var(--flaeche);border-radius:24px}
+ body.menue-offen .side .nav button{font-size:16.5px;min-height:50px}
+ .toast{width:max-content;border-radius:20px;text-align:center}
+ .life-dialog .row button{flex:1}
+ .ruhe-reise{top:30%;padding:20px}
+}
+@media(max-width:600px){
+ ul.mood-week{grid-template-columns:repeat(7,1fr);gap:4px}
+ ul.mood-week li{padding:10px 0;border-radius:12px}
+ ul.mood-week li b{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ .priv-line b{overflow-wrap:anywhere}
+}
+@media(max-width:360px){.h2-klein{font-size:19px;min-width:0;overflow-wrap:anywhere;hyphens:auto}.lieblinge .pill{white-space:normal;text-align:center}.herz{grid-template-columns:1fr}.bottom-nav button{font-size:11.5px}}
+/* Mit geöffneter Bildschirmtastatur bleibt Platz zum Schreiben */
+@media(max-height:480px) and (max-width:760px){.chat{height:44vh}}
+@media(min-width:761px) and (max-width:1000px){.app{grid-template-columns:218px 1fr}main{padding-left:26px;padding-right:26px}.kopf-text{margin-top:-58px}.herz{grid-template-columns:1fr 1fr}}
+
+/* ===== Nachtmodus: warmes Lampenlicht ===== */
+html[data-thema=dunkel]{--cream:#1c1814;--beige:#3a3128;--sage:#a3ad84;--deep:#c6d0a2;--brown:#cbb193;--terra:#e9a781;--ink:#f3eadc;--muted:#c0b29d;--white:#29231d;--line:#453b30;--flaeche:#29231d;--sand:#332b23;--olive-hell:#363a29;--terra-hell:#40302a;--fokus:#f0bd98;--jleer:#3b332a;--shadow:0 14px 34px #00000040}
+html[data-thema=dunkel] :is(.side,.panel,.tile,.photo-card,.field,.herz-karte,.bottom-nav,.life-dialog,.update-hinweis),html[data-thema=dunkel] dialog.life-dialog{background:var(--flaeche);color:var(--ink);border-color:var(--line)}
+html[data-thema=dunkel] button{background:#667345;color:#fff}
+html[data-thema=dunkel] button.danger{background:#94534a}
+html[data-thema=dunkel] button.secondary{background:var(--olive-hell);color:#e2e8c9}
+html[data-thema=dunkel] button.ghost{background:transparent;color:var(--deep);border-color:#5d5040}
+html[data-thema=dunkel] :is(.nav,.bottom-nav) button{background:transparent;color:#d8cbb7}
+html[data-thema=dunkel] :is(.nav button.active,.nav button:hover,.bottom-nav button.active,.bottom-nav button[aria-expanded=true]){background:var(--olive-hell);color:#e2e8c9}
+html[data-thema=dunkel] .mood{background:var(--sand);color:var(--ink);border-color:transparent}
+html[data-thema=dunkel] :is(.mood.selected,.breath-types button[aria-pressed=true],.little-moment.an){background:#434a31;color:#fff;border-color:var(--sage)}
+html[data-thema=dunkel] .little-moment{background:var(--flaeche);color:var(--ink);border-color:transparent}
+html[data-thema=dunkel] .little-moment b{color:var(--ink)}html[data-thema=dunkel] .little-moment.an small{color:#ddd2be}
+html[data-thema=dunkel] :is(.small-things,.weekly-saved .entry){background:var(--sand);border-color:transparent}
+html[data-thema=dunkel] .weekly-saved .entry,html[data-thema=dunkel] #weeklySummary{background:none}
+html[data-thema=dunkel] .small-things h2{color:var(--ink)}
+html[data-thema=dunkel] .small-things-note{color:var(--muted)}
+html[data-thema=dunkel] .daily-thought{background:none}html[data-thema=dunkel] .daily-thought blockquote{color:var(--ink)}
+html[data-thema=dunkel] .erinnerung{background:var(--terra-hell)}html[data-thema=dunkel] .einladung{background:var(--terra-hell)}html[data-thema=dunkel] .getan{background:var(--olive-hell)}html[data-thema=dunkel] .getan .task{border-color:#4c523a}
+html[data-thema=dunkel] .chat{background:#211c17}
+html[data-thema=dunkel] .bubble.bot{background:#362e26;color:var(--ink)}html[data-thema=dunkel] .bubble.user{background:#4a5236;color:#fbf6ea}
+html[data-thema=dunkel] .pill{background:var(--sand);color:#e6d6bd}
+html[data-thema=dunkel] .kopf .pill{background:#29231df2;color:#f3eadc}html[data-thema=dunkel] .kopf .eyebrow{color:var(--terra)}
+html[data-thema=dunkel] .kopf-foto{filter:brightness(.8)}html[data-thema=dunkel] .kopf.nachts .kopf-foto{filter:brightness(.55) saturate(.8)}
+html[data-thema=dunkel] ul.mood-week li{background:var(--sand);color:var(--ink)}html[data-thema=dunkel] ul.mood-week li.hat-wert{background:var(--olive-hell);color:#e2e8c9}
+html[data-thema=dunkel] .section-photo>div,html[data-thema=dunkel] button.photo-card span{background:#29231df2}
+html[data-thema=dunkel] :is(.section-photo strong,button.photo-card span){color:#f3eadc}html[data-thema=dunkel] .section-photo span{color:#cbbda7}
+html[data-thema=dunkel] label.file-btn{background:#667345}html[data-thema=dunkel] .btn-link{background:#a9532f}
+html[data-thema=dunkel] .toast,html[data-thema=dunkel] .skip-link{background:#f3eadc;color:#29231d}
+html[data-thema=dunkel] .field::placeholder{color:#a99b86}
+html[data-thema=dunkel] .kopf-knopf{background:#f3eadc;color:#3a432b}
+html[data-thema=dunkel] .task input[type=checkbox]{border-color:#9a8c76}html[data-thema=dunkel] .task input[type=checkbox]:checked{background:#7f8d57;border-color:#7f8d57}
+html[data-thema=dunkel] .task-remove{color:var(--muted)}
+html[data-thema=dunkel] .atem-buehne{background:linear-gradient(180deg,#2b2a3d 0%,#59414a 46%,#8d5b48 66%)}
+html[data-thema=dunkel] .atem-buehne .breath{background:radial-gradient(circle at 40% 34%,#fbe5bb,#eeb873 62%,#d98f55);color:#3a240f}
+html[data-thema=dunkel] .atem-meer{background:linear-gradient(180deg,#2f5560f0,#152f3a)}
+html[data-thema=dunkel] .ruhe-einladung{background:linear-gradient(120deg,#22343d,#33494b 48%,#6d3f2d)}
+html[data-thema=dunkel] .help-fab{background:#a9532f;color:#fff}
+html[data-thema=dunkel] body.menue-offen .side .nav{background:var(--flaeche)}
+html[data-thema=dunkel] .jahr-tag{--jleer:#3b332a}
+html[data-thema=dunkel] .ruhe-knopf{background:#0e1a1fb8;color:#fff}html[data-thema=dunkel] .ruhe-knopf[aria-pressed=true]{background:#f3eadc;color:#22332c}html[data-thema=dunkel] .ruhe-reihe .field{background:#29231d;color:#fff}
+@media(max-width:760px){html[data-thema=dunkel] .side{background:var(--cream)}html[data-thema=dunkel] .bottom-nav{background:#29231df7}}
+
+/* ===== Ruhige Darstellung ===== */
+html.ruhig .atem-buehne .breath,html.ruhig .atem-buehne .breath.go{transform:none}
+html.ruhig .atem-buehne .breath.go{background:#fff0c9}
+html.ruhig :is(.ruhe-foto,.ruhe-reise.da){animation:none!important}
+@media(prefers-reduced-motion:reduce){.atem-buehne .breath,.atem-buehne .breath.go{transform:none}.atem-buehne .breath.go{background:#fff0c9}.ruhe-foto,.ruhe-reise.da{animation:none!important}}
+@media(forced-colors:active){.ico{stroke:CanvasText}.mood.selected,.little-moment.an{outline:3px solid Highlight}}

@@ -11,14 +11,27 @@
   const $ = (s) => document.querySelector(s);
   const K = () => root.LifeKlang;
   const ORTE = [
-    { id: "jetzt", name: "Jetzt", stunde: null, regen: 0, klang: { meer: 0.65 } },
+    { id: "jetzt", reise: "meer", name: "Jetzt", stunde: null, regen: 0, klang: { meer: 0.65 } },
     { id: "morgen", name: "Früher Morgen", stunde: 7, regen: 0, klang: { meer: 0.5, toene: 0.5 } },
     { id: "sommer", name: "Sommertag", stunde: 13, regen: 0, klang: { meer: 0.6, wind: 0.4 } },
     { id: "regen", name: "Regentag", stunde: 16, regen: 1, klang: { regen: 0.75, wind: 0.25 } },
     { id: "abend", name: "Abendfeuer", stunde: 19.75, regen: 0, klang: { feuer: 0.75, meer: 0.35 } },
-    { id: "nacht", name: "Sternennacht", stunde: 0.5, regen: 0, klang: { grillen: 0.55, meer: 0.45 } }
+    { id: "nacht", name: "Sternennacht", stunde: 0.5, regen: 0, klang: { grillen: 0.55, meer: 0.45 } },
+    // Ab 2.0: Foto-Orte. Das Bild bewegt sich ganz langsam, dazu passen die vorhandenen Klänge.
+    { id: "kueste", name: "An der Küste", foto: "kueste", stunde: 13, regen: 0, klang: { meer: 0.65, wind: 0.2 } },
+    { id: "terrasse", name: "Auf der Terrasse", foto: "terrasse", stunde: 7, regen: 0, klang: { meer: 0.35, toene: 0.45 } },
+    { id: "innenhof", name: "Im Innenhof", foto: "innenhof", stunde: 13, regen: 0, klang: { wind: 0.4, toene: 0.3 } },
+    { id: "dorf", name: "Gasse am Abend", foto: "dorf-am-meer", stunde: 19.75, regen: 0, klang: { grillen: 0.4, meer: 0.35 } }
   ];
-  const ATEM = { aus: null, ruhig: [4, 4], lang: [4, 6] };
+  const ATEM = { aus: null, ruhig: [4, 4], lang: [4, 6], weit: [5, 5] };
+  // Kleine Gedankenreisen: ein Satz nach dem anderen, ohne Aufgabe. Jeder Satz bleibt gut zehn Sekunden stehen.
+  const REISEN = {
+    meer: ["Vor dir liegt das Meer. Es braucht nichts von dir.", "Eine Welle kommt. Sie lässt sich Zeit.", "Und zieht sich wieder zurück.", "Vielleicht spürst du den Boden unter dir. Er trägt.", "Weit draußen wird das Wasser ganz ruhig.", "Gedanken dürfen kommen und gehen, wie die Wellen.", "Bleib, solange du magst."],
+    kueste: ["Du stehst im Schatten eines alten Olivenbaums.", "Unten glitzert das Wasser.", "Es riecht nach Lavendel und warmem Stein.", "Jemand hat eine Decke auf die Bank gelegt. Sie ist für dich.", "Du musst nirgendwohin.", "Ein leichter Wind geht durch die Blätter.", "Dieser Platz bleibt hier. Du kannst wiederkommen."],
+    terrasse: ["Es ist früh. Die Sonne ist gerade erst da.", "Auf dem Tisch steht eine Tasse, noch warm.", "Du legst die Hände darum.", "Über dem Meer liegt ein goldener Streifen.", "Niemand ruft. Nichts eilt.", "Der Tag darf warten, bis du so weit bist.", "Noch einen Augenblick sitzen bleiben."],
+    innenhof: ["Hinter der alten Mauer wird es still.", "Über dir hängen Zitronen im Licht.", "Die Steine haben die Wärme des Tages behalten.", "Irgendwo summt eine Biene durch den Lavendel.", "Du setzt dich auf die Bank mit den Kissen.", "Hier fragt niemand, was du heute geschafft hast.", "Es genügt, da zu sein."],
+    "dorf-am-meer": ["Die Gasse ist noch warm vom Tag.", "Am Ende leuchtet das Meer.", "Du gehst langsam, Schritt für Schritt.", "Neben dir blüht es über die Mauer.", "Eine Laterne geht an.", "Was heute war, darf hier oben bleiben.", "Der Himmel wird leiser. Du auch, wenn du magst."]
+  };
   function el(tag, attrs, ...kinder) {
     const e = document.createElement(tag);
     for (const [k, v] of Object.entries(attrs || {})) {
@@ -69,29 +82,32 @@
   }
 
   /* ================= Ruheraum ================= */
-  let d = null, szene = null, ort = ORTE[0], leise = 0, atemTimer = 0, atemArt = "aus", wach = null;
+  let d = null, szene = null, ort = ORTE[0], leise = 0, atemTimer = 0, atemArt = "aus", wach = null, reiseTimer = 0;
   const offen = () => !!(d && d.open);
 
   function bauen() {
     const t = {};
     t.bild = el("canvas", { class: "ruhe-bild", "aria-hidden": "true" });
     t.kreis = el("div", { class: "ruhe-atem hidden", "aria-hidden": "true" }, el("i", {}), el("i", {}), el("i", {}), el("span", {}));
+    t.foto = el("img", { class: "ruhe-foto hidden", alt: "", decoding: "async" });
+    t.reise = el("p", { class: "ruhe-reise hidden", role: "status" });
+    t.reiseKnopf = el("button", { type: "button", class: "ruhe-knopf", "aria-pressed": "false", text: "Gedankenreise", onclick: () => reiseUmschalten() });
     t.status = el("p", { class: "visually-hidden", role: "status" });
     t.ton = el("button", { type: "button", class: "ruhe-knopf", "aria-pressed": "false", onclick: () => tonUmschalten() });
     t.orte = ORTE.map((o) => el("button", { type: "button", class: "ruhe-knopf", "aria-pressed": "false", text: o.name, onclick: () => ortWaehlen(o) }));
-    t.atem = el("select", { id: "ruheAtem", class: "field klang-zeit" }, [["aus", "Ohne Atemkreis"], ["ruhig", "Ruhig atmen"], ["lang", "Länger ausatmen"]].map(([v, x]) => el("option", { value: v, text: x })));
+    t.atem = el("select", { id: "ruheAtem", class: "field klang-zeit" }, [["aus", "Ohne Atemkreis"], ["ruhig", "Ruhig atmen"], ["lang", "Länger ausatmen"], ["weit", "Langsam und weit"]].map(([v, x]) => el("option", { value: v, text: x })));
     t.atem.addEventListener("change", () => atemStarten(t.atem.value));
     const misch = el("div", { class: "klang-mischer" });
     t.leiste = el("div", { class: "ruhe-leiste" },
       el("div", { class: "ruhe-orte", role: "group", "aria-label": "Stimmung" }, t.orte),
-      el("div", { class: "ruhe-reihe" }, t.ton,
+      el("div", { class: "ruhe-reihe" }, t.ton, t.reiseKnopf,
         el("div", {}, el("label", { for: "ruheAtem", text: "Atemkreis" }), t.atem),
         el("div", {}, el("label", { for: "ruheZeit", text: "Ton ausblenden nach" }), zeitWahl("ruheZeit"))),
       el("details", { class: "ruhe-misch" }, el("summary", { text: "Klänge selbst mischen" }), misch));
     const kopf = el("div", { class: "ruhe-kopf" },
-      el("button", { type: "button", class: "ruhe-knopf", text: "♥ Hilfe", onclick: () => { schliessen(); root.showPage("help", true); } }),
+      el("button", { type: "button", class: "ruhe-knopf", text: "Hilfe", onclick: () => { schliessen(); root.showPage("help", true); } }),
       el("button", { type: "button", class: "ruhe-knopf", id: "ruheZu", text: "Schließen", onclick: schliessen }));
-    d = el("dialog", { class: "ruheraum", "aria-label": "Ruheraum" }, t.bild, t.kreis, t.status, kopf, t.leiste);
+    d = el("dialog", { class: "ruheraum", "aria-label": "Ruheraum" }, t.bild, t.foto, t.kreis, t.reise, t.status, kopf, t.leiste);
     d.teile = t;
     document.body.appendChild(d);
     if (K().verfuegbar()) mischer(misch, "ruheKlang-");
@@ -122,13 +138,45 @@
   function ortWaehlen(o, sofort) {
     ort = o;
     d.teile.orte.forEach((b, i) => b.setAttribute("aria-pressed", String(ORTE[i] === o)));
-    if (szene) { szene.stunde(o.stunde, sofort); szene.regen(o.regen, sofort); }
+    const { foto, bild } = d.teile;
+    foto.classList.toggle("hidden", !o.foto);
+    bild.classList.toggle("hidden", !!o.foto || !szene);
+    if (o.foto) {
+      if (foto.dataset.bild !== o.foto) {
+        foto.dataset.bild = o.foto;
+        foto.srcset = "img/" + o.foto + "-700.webp 700w, img/" + o.foto + "-1400.webp 1400w"; foto.sizes = "160vh"; foto.src = "img/" + o.foto + "-1400.webp";
+      }
+      if (szene) szene.stopp(); // spart Akku, solange das Foto zu sehen ist
+    } else if (szene) { szene.stunde(o.stunde, sofort); szene.regen(o.regen, sofort); szene.start(); }
+    if (reiseTimer) reiseStarten();
     d.dataset.ort = o.id; // Farbverlauf, falls die Landschaft nicht verfügbar ist
     K().mischen(o.klang);
     if (!sofort) klangMerken();
   }
+  function reiseBeenden() {
+    clearTimeout(reiseTimer); reiseTimer = 0;
+    d.teile.reise.classList.add("hidden"); d.teile.reise.textContent = "";
+    d.teile.reiseKnopf.setAttribute("aria-pressed", "false");
+  }
+  function reiseStarten() {
+    clearTimeout(reiseTimer);
+    atemStarten("aus"); d.teile.atem.value = "aus"; // nicht zwei Dinge gleichzeitig
+    const saetze = REISEN[ort.foto] || REISEN.meer, p = d.teile.reise;
+    d.teile.reiseKnopf.setAttribute("aria-pressed", "true");
+    p.classList.remove("hidden");
+    let i = 0;
+    const weiter = () => {
+      if (i >= saetze.length) { reiseBeenden(); return; }
+      p.classList.remove("da"); void p.offsetWidth; p.classList.add("da");
+      p.textContent = saetze[i++];
+      reiseTimer = setTimeout(weiter, 11000);
+    };
+    weiter();
+  }
+  function reiseUmschalten() { if (reiseTimer) reiseBeenden(); else reiseStarten(); }
   function atemStarten(art) {
     atemArt = ATEM[art] ? art : "aus";
+    if (atemArt !== "aus" && reiseTimer) reiseBeenden();
     clearTimeout(atemTimer);
     const kreis = d.teile.kreis, text = kreis.querySelector("span"), dauer = ATEM[atemArt];
     kreis.classList.toggle("hidden", !dauer); kreis.classList.remove("ein");
@@ -145,15 +193,15 @@
     };
     atemTimer = setTimeout(schritt, 60);
   }
-  function oeffnen() {
+  function oeffnen(id) {
     if (offen()) return;
     if (!d) bauen();
+    ort = ORTE.find((o) => o.id === id) || ort;
     d.showModal();
     document.body.classList.add("ruheraum-offen");
     const lief = K().zustand();
     ortWaehlen(ort, true);
     if (lief.spielt) K().mischen(lief.mischung); // laufende eigene Mischung nicht überschreiben
-    if (szene) szene.start();
     d.teile.atem.value = "aus"; atemStarten("aus");
     d.teile.ton.textContent = (lief.spielt ? "🔊 " : "🔈 ") + tonText(lief);
     bedienungZeigen(); wachBleiben(true);
@@ -161,7 +209,7 @@
   }
   function schliessen() {
     if (!offen()) return;
-    clearTimeout(leise); clearTimeout(atemTimer);
+    clearTimeout(leise); clearTimeout(atemTimer); reiseBeenden();
     if (szene) szene.stopp();
     K().stoppen();
     d.close();
@@ -185,8 +233,8 @@
       $("#klangAnzeige").classList.toggle("hidden", !z.spielt);
       $("#klangAnzeigeText").textContent = z.restMinuten ? "Klänge · noch " + z.restMinuten + " Min." : "Klänge laufen";
     });
-    document.addEventListener("click", (e) => { if (e.target.closest("[data-ruheraum]")) { e.preventDefault(); oeffnen(); } });
+    document.addEventListener("click", (e) => { const b = e.target.closest("[data-ruheraum]"); if (b) { e.preventDefault(); oeffnen(b.dataset.ruheraum); } });
     document.addEventListener("visibilitychange", () => { if (!document.hidden && offen()) wachBleiben(true); });
   }
-  root.LifeRuheraum = { start, oeffnen, schliessen, offen, ORTE, _teile: () => ({ d, szene, atemArt }) };
+  root.LifeRuheraum = { start, oeffnen, schliessen, offen, ORTE, REISEN, _teile: () => ({ d, szene, atemArt }) };
 })(window);

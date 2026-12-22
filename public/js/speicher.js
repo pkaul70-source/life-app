@@ -12,8 +12,15 @@
  *   entries [{id, created, updated?, text}] · moods [{day, mood}] · reflections [{id, day, created, good, hard, need}]
  *   weeklyNotes [{id, week "JJJJ-Www", created, updated?, text}] (Phase 4; früher weeklyNote {day, text})
  *   tasks [{id, text, done}] · tasksTag "JJJJ-MM-TT" (Tag, an dem die Haken gesetzt wurden) · favoriteQuotes [string] · profile {name, supportStyle, helpful, notes}
+ * Seit 2.0 zusätzlich (ältere Versionen ignorieren diese Bereiche, nichts Vorhandenes ändert sich):
+ *   momente [{id, day, created, art, text}] · schritteErledigt [{id, day, text}] · ausgeblendet [string] (Kennungen im Wochenrückblick)
+ *   entwurf {diary, good, hard, need, weekly} (angefangene, noch nicht gespeicherte Texte)
+ *
+ * Mehrere Fenster (seit 2.0): Jeder Bereich hat in „_meta.stand“ eine laufende Nummer. Hat ein anderes Fenster
+ * inzwischen geschrieben, werden beide Stände zusammengeführt statt überschrieben. „_meta.epoche“ wechselt, sobald
+ * Code, Verschlüsselung oder der gesamte Datenbestand ersetzt wurden – dann lädt sich ein veraltetes Fenster neu.
  * Verwaltungsdaten (nie verschlüsselt, enthalten nichts Persönliches): Schlüssel „_meta“
- *   {schema, verschluesselt, salz?, iterationen?, pruefwert?, autoSperreMin, hinweisAus, erstellt}
+ *   {schema, verschluesselt, salz?, iterationen?, pruefwert?, autoSperreMin, hinweisAus, erstellt, stand, epoche}
  */
 (function (root) {
   "use strict";
@@ -22,7 +29,7 @@
   const STORE = "daten";
   const META = "_meta";
   const LS_PREFIX = "life_";
-  const DATEN = ["profile", "entries", "moods", "reflections", "weeklyNotes", "weeklyNote", "tasks", "tasksTag", "favoriteQuotes"];
+  const DATEN = ["profile", "entries", "moods", "reflections", "weeklyNotes", "weeklyNote", "tasks", "tasksTag", "favoriteQuotes", "momente", "schritteErledigt", "ausgeblendet", "entwurf"];
   const PRUEFTEXT = "LIFE-OK";
 
   let db = null;
@@ -30,6 +37,10 @@
   let meta = null;
   let schluessel = null;       // nur im Arbeitsspeicher
   const cache = new Map();
+  const basis = new Map();     // zuletzt mit dem Gerät abgeglichener Stand (Grundlage für das Zusammenführen)
+  let stand = {};              // Nummer je Bereich, auf der „basis“ beruht
+  let kanal = null;            // Nachrichten an andere LIFE-Fenster
+  let laedtNeu = false;
   let warteschlange = Promise.resolve();
   let uebernahme = { migriert: false };
   let fehlerMelden = (text) => console.error(text);
@@ -42,17 +53,27 @@
       if (!root.indexedDB) { fehler(new Error("IndexedDB nicht verfügbar")); return; }
       const r = root.indexedDB.open(DB_NAME, 1);
       r.onupgradeneeded = () => { if (!r.result.objectStoreNames.contains(STORE)) r.result.createObjectStore(STORE); };
-      r.onsuccess = () => { r.result.onversionchange = () => r.result.close(); ok(r.result); };
+      r.onsuccess = () => {
+        const verbindung = r.result;
+        // In einem anderen Fenster wurden alle Daten gelöscht: hier nicht mit altem Stand weiterarbeiten
+        verbindung.onversionchange = () => { verbindung.close(); if (db === verbindung) { db = null; neuLaden(); } };
+        verbindung.onclose = () => { if (db === verbindung) db = null; }; // z. B. Safari nach langer Pause im Hintergrund
+        ok(verbindung);
+      };
       r.onerror = () => fehler(r.error);
       r.onblocked = () => fehler(new Error("Datenbank blockiert"));
     });
   }
-  function tx(modusTx, arbeit) {
+  async function tx(modusTx, arbeit) {
+    if (modus === "geloescht") throw new Error("Daten wurden gelöscht");
+    if (!db) db = await oeffnen();
+    let t;
+    try { t = db.transaction(STORE, modusTx); }
+    catch (e) { db = await oeffnen(); t = db.transaction(STORE, modusTx); } // Verbindung war verloren: einmal neu aufbauen
     return new Promise((ok, fehler) => {
-      const t = db.transaction(STORE, modusTx);
       const s = t.objectStore(STORE);
       let ergebnis;
-      Promise.resolve(arbeit(s, (r) => (ergebnis = r))).catch(fehler);
+      try { arbeit(s, (r) => (ergebnis = r), t); } catch (e) { fehler(e); return; }
       t.oncomplete = () => ok(ergebnis);
       t.onerror = () => fehler(t.error);
       t.onabort = () => fehler(t.error || new Error("Speichern abgebrochen"));
@@ -60,7 +81,6 @@
   }
   const idbGet = (k) => tx("readonly", (s, setze) => { const r = s.get(k); r.onsuccess = () => setze(r.result); });
   const idbPut = (k, v) => tx("readwrite", (s) => { s.put(v, k); });
-  const idbDel = (k) => tx("readwrite", (s) => { s.delete(k); });
   const idbAlle = () => tx("readonly", (s, setze) => {
     const schl = s.getAllKeys(), werte = s.getAll();
     werte.onsuccess = () => setze(schl.result.map((k, i) => [k, werte.result[i]]));
@@ -140,6 +160,7 @@
       return { status: modus };
     }
     meta = await idbGet(META);
+    kanalOeffnen();
     if (!meta) {
       meta = { schema: 3, verschluesselt: false, autoSperreMin: 15, hinweisAus: false, erstellt: new Date().toISOString() };
       const alt = ausLocalStorage();
@@ -167,11 +188,121 @@
 
   async function alleLaden(key) {
     const alle = await idbAlle();
-    cache.clear();
+    cache.clear(); basis.clear();
     for (const [name, wert] of alle) {
-      if (name === META) continue;
-      cache.set(name, key ? await K().entschluesseln(key, wert) : wert);
+      if (name === META) { meta = wert; continue; }
+      const v = key ? await K().entschluesseln(key, wert) : wert;
+      cache.set(name, v);
+      basis.set(name, JSON.stringify(v));
     }
+    stand = Object.assign({}, meta.stand);
+    kanalOeffnen();
+  }
+
+  /* ================= Mehrere Fenster ================= */
+  function kanalOeffnen() {
+    if (kanal || !root.BroadcastChannel) return;
+    try {
+      kanal = new root.BroadcastChannel("life-daten");
+      kanal.onmessage = () => { if (modus === "offen" || modus === "gesperrt") abgleichen(); };
+    } catch (e) { kanal = null; }
+  }
+  const anAndereFenster = () => { if (kanal) try { kanal.postMessage("geaendert"); } catch (e) { /* nur Zusatz */ } };
+  /** Dieses Fenster arbeitet mit einem veralteten Gesamtstand (Code geändert, alles ersetzt oder gelöscht). */
+  function neuLaden() {
+    if (laedtNeu || modus === "geloescht") return;
+    laedtNeu = true;
+    root.location.reload();
+  }
+  const gleicheEpoche = (m) => !!m && (m.epoche || "") === (meta.epoche || "") && !!m.verschluesselt === !!meta.verschluesselt && (m.salz || "") === (meta.salz || "");
+  const melden = (bereiche) => { if (root.document) root.document.dispatchEvent(new CustomEvent("life:daten", { detail: bereiche })); };
+
+  const KENNUNG = { entries: "id", reflections: "id", weeklyNotes: "id", tasks: "id", momente: "id", schritteErledigt: "id", moods: "day", favoriteQuotes: null, ausgeblendet: null };
+  /** Führt zwei Stände zusammen, die aus demselben Ausgangsstand entstanden sind. Neues bleibt auf beiden Seiten erhalten. */
+  function zusammenfuehren(k, alt, meins, anderes) {
+    const j = JSON.stringify;
+    if (j(meins) === j(alt)) return anderes;
+    if (j(anderes) === j(alt) || meins === undefined) return meins;
+    if (!(k in KENNUNG) || !Array.isArray(meins) || !Array.isArray(anderes)) return meins;
+    const id = (x) => (KENNUNG[k] ? x[KENNUNG[k]] : x);
+    const karte = (l) => new Map((Array.isArray(l) ? l : []).map((x) => [id(x), x]));
+    const A = karte(alt), M = karte(meins), N = karte(anderes), ergebnis = [];
+    meins.forEach((x) => {
+      const n = N.get(id(x)), a = A.get(id(x));
+      if (a && j(x) === j(a)) { if (n) ergebnis.push(n); return; } // hier unverändert: der andere Stand gilt (auch Löschen)
+      ergebnis.push(x);
+    });
+    anderes.forEach((x) => {
+      if (M.has(id(x))) return;
+      const a = A.get(id(x));
+      if (!a || j(a) !== j(x)) ergebnis.push(x); // dort neu oder bearbeitet; hier gelöschte, unveränderte bleiben gelöscht
+    });
+    if (k === "entries") ergebnis.sort((a, b) => String(b.created).localeCompare(String(a.created)));
+    if (k === "moods") ergebnis.sort((a, b) => a.day.localeCompare(b.day));
+    return ergebnis;
+  }
+  /** Übernimmt den Stand vom Gerät für einen Bereich und erhält dabei noch nicht gespeicherte eigene Änderungen. */
+  async function uebernehmen(k, roh, nummer) {
+    const anderes = roh === undefined ? undefined : schluessel ? await K().entschluesseln(schluessel, roh) : roh;
+    const alt = basis.has(k) ? JSON.parse(basis.get(k)) : undefined;
+    const neu = zusammenfuehren(k, alt, cache.get(k), anderes);
+    const anders = JSON.stringify(neu) !== JSON.stringify(cache.get(k));
+    if (neu === undefined) cache.delete(k); else cache.set(k, neu);
+    if (anderes === undefined) basis.delete(k); else basis.set(k, JSON.stringify(anderes));
+    stand[k] = nummer;
+    return anders;
+  }
+  async function bereicheAbgleichen() {
+    const alle = new Map(await idbAlle()), m = alle.get(META);
+    if (!gleicheEpoche(m)) { neuLaden(); return false; }
+    const lizenzAnders = (m.lizenz || null) !== (meta.lizenz || null);
+    meta = m;
+    if (modus !== "offen") return true;
+    if (lizenzAnders) melden(["lizenz"]);
+    for (const k of DATEN) {
+      const n = (m.stand || {})[k] || 0;
+      // Sofort je Bereich melden, damit die Oberfläche nie mit einem älteren Stand weiterschreibt als der Speicher
+      if (n !== (stand[k] || 0) && await uebernehmen(k, alle.get(k), n)) melden([k]);
+    }
+    return true;
+  }
+  /** Holt Änderungen aus anderen Fenstern. */
+  function abgleichen() {
+    if (laedtNeu || (modus !== "offen" && modus !== "gesperrt")) return warteschlange;
+    warteschlange = warteschlange.then(bereicheAbgleichen).catch((e) => console.warn("LIFE: Abgleich nicht möglich", e));
+    return warteschlange;
+  }
+  /** Speichert einen Bereich. Hat ein anderes Fenster dazwischen geschrieben, wird zuerst zusammengeführt. */
+  async function bereichSpeichern(k) {
+    for (let versuch = 0; versuch < 8; versuch++) {
+      if (laedtNeu) return;
+      const v = cache.has(k) ? cache.get(k) : undefined, text = JSON.stringify(v);
+      if (text === (basis.has(k) ? basis.get(k) : undefined)) return; // schon gespeichert
+      const wert = v === undefined ? undefined : schluessel ? await K().verschluesseln(schluessel, v) : kopie(v);
+      const vorher = stand[k] || 0;
+      const r = await tx("readwrite", (s, setze) => {
+        const frage = s.get(META);
+        frage.onsuccess = () => {
+          const m = frage.result;
+          if (!gleicheEpoche(m)) { setze({ art: "epoche" }); return; }
+          const n = (m.stand || {})[k] || 0;
+          if (n !== vorher) { const g = s.get(k); g.onsuccess = () => setze({ art: "anders", roh: g.result, n }); return; }
+          const neueMeta = Object.assign({}, m, { stand: Object.assign({}, m.stand, { [k]: n + 1 }) });
+          if (wert === undefined) s.delete(k); else s.put(wert, k);
+          s.put(neueMeta, META);
+          setze({ art: "ok", n: n + 1, meta: neueMeta });
+        };
+      });
+      if (r.art === "epoche") { neuLaden(); return; }
+      if (r.art === "ok") {
+        meta = r.meta; stand[k] = r.n;
+        if (text === undefined) basis.delete(k); else basis.set(k, text);
+        anAndereFenster();
+        return;
+      }
+      if (await uebernehmen(k, r.roh, r.n)) melden([k]);
+    }
+    throw new Error("Bereich „" + k + "“ konnte nicht gespeichert werden");
   }
 
   async function codePruefen(code) {
@@ -209,57 +340,85 @@
     const v = kopie(wert);
     cache.set(k, v);
     if (modus === "fluechtig") return true;
-    einreihen(async () => idbPut(k, schluessel ? await K().verschluesseln(schluessel, v) : v));
+    einreihen(() => bereichSpeichern(k));
     return true;
   }
   function entfernen(k) {
     if (modus === "gesperrt" || modus === "init") return;
     cache.delete(k);
-    if (modus !== "fluechtig") einreihen(() => idbDel(k));
+    if (modus !== "fluechtig") einreihen(() => bereichSpeichern(k));
   }
   /** Wartet, bis alle Änderungen auf dem Gerät gespeichert sind. */
   function fertig() { return warteschlange; }
 
   /* ================= Persönlicher Code ================= */
-  async function allesNeuSchreiben(key, neueMeta) {
-    await fertig();
-    const puts = {};
-    for (const [k, v] of cache) puts[k] = key ? await K().verschluesseln(key, v) : v;
-    puts[META] = neueMeta;
-    await idbAtomar(puts);
-    meta = neueMeta;
-    schluessel = key;
+  /** Schreibt den gesamten Bestand in EINEM Schritt neu – nur, wenn sich seit dem Abgleich nichts geändert hat. */
+  function gesamtSchreiben(key, metaAendern, inhalt) {
+    // In der Warteschlange, damit kein einzelner Speichervorgang dazwischenkommt; Fehler gehen an die Bedienung zurück
+    const lauf = warteschlange.then(() => gesamtSchreibenJetzt(key, metaAendern, inhalt));
+    warteschlange = lauf.catch(() => {});
+    return lauf;
+  }
+  async function gesamtSchreibenJetzt(key, metaAendern, inhalt) {
+    for (let versuch = 0; versuch < 8; versuch++) {
+      if (!(await bereicheAbgleichen())) throw new Error("LIFE wird neu geladen");
+      const alles = inhalt ? inhalt() : new Map(cache), puts = {};
+      for (const [k, v] of alles) puts[k] = key ? await K().verschluesseln(key, v) : kopie(v);
+      const vorher = JSON.stringify(meta.stand || {});
+      const neu = await tx("readwrite", (s, setze) => {
+        const frage = s.get(META);
+        frage.onsuccess = () => {
+          const m = frage.result;
+          if (!gleicheEpoche(m) || JSON.stringify(m.stand || {}) !== vorher) { setze(null); return; }
+          const neueMeta = Object.assign(metaAendern(Object.assign({}, m)), { epoche: neueId() });
+          DATEN.forEach((k) => { if (!(k in puts)) s.delete(k); });
+          Object.entries(puts).forEach(([k, v]) => s.put(v, k));
+          s.put(neueMeta, META);
+          setze(neueMeta);
+        };
+      });
+      if (!neu) continue;
+      meta = neu; schluessel = key; stand = Object.assign({}, neu.stand);
+      basis.clear();
+      alles.forEach((v, k) => basis.set(k, JSON.stringify(v)));
+      if (inhalt) { cache.clear(); alles.forEach((v, k) => cache.set(k, kopie(v))); }
+      anAndereFenster();
+      return;
+    }
+    throw new Error("Die Daten werden gerade in einem anderen Fenster geändert");
   }
   async function neueSchluesselMeta(code) {
     const salz = K().neuesSalz();
     const iterationen = K().ITERATIONEN;
     const key = await K().schluesselAusCode(code, salz, iterationen);
     const pruefwert = await K().verschluesseln(key, PRUEFTEXT);
-    return { key, meta: Object.assign({}, meta, { verschluesselt: true, salz, iterationen, pruefwert, hinweisAus: true }) };
+    return { key, aendern: (m) => Object.assign(m, { verschluesselt: true, salz, iterationen, pruefwert, hinweisAus: true }) };
   }
   async function codeFestlegen(code) {
     if (modus !== "offen" || meta.verschluesselt) throw new Error("Nicht möglich");
     const n = await neueSchluesselMeta(code);
-    await allesNeuSchreiben(n.key, n.meta);
+    await gesamtSchreiben(n.key, n.aendern);
   }
   /** @returns {Promise<boolean>} false = alter Code falsch */
   async function codeAendern(alterCode, neuerCode) {
     if (!(await codePruefen(alterCode))) return false;
     const n = await neueSchluesselMeta(neuerCode);
-    await allesNeuSchreiben(n.key, n.meta);
+    await gesamtSchreiben(n.key, n.aendern);
     return true;
   }
   async function codeEntfernen(alterCode) {
     if (!(await codePruefen(alterCode))) return false;
-    const m = Object.assign({}, meta, { verschluesselt: false });
-    delete m.salz; delete m.iterationen; delete m.pruefwert;
-    await allesNeuSchreiben(null, m);
+    await gesamtSchreiben(null, (m) => {
+      m.verschluesselt = false;
+      delete m.salz; delete m.iterationen; delete m.pruefwert;
+      return m;
+    });
     return true;
   }
   async function sperren() {
     await fertig();
     schluessel = null;
-    cache.clear();
+    cache.clear(); basis.clear();
     modus = meta && meta.verschluesselt ? "gesperrt" : modus;
   }
 
@@ -268,7 +427,20 @@
   async function einstellungSetzen(name, wert) {
     meta = Object.assign({}, meta, { [name]: wert });
     if (modus === "fluechtig") return;
-    await einreihen(() => idbPut(META, meta));
+    // Nur diese eine Einstellung ändern: Was ein anderes Fenster inzwischen gespeichert hat (Code, Lizenz), bleibt erhalten.
+    await einreihen(async () => {
+      const m = await tx("readwrite", (s, setze) => {
+        const frage = s.get(META);
+        frage.onsuccess = () => {
+          if (!gleicheEpoche(frage.result)) { setze(null); return; }
+          const neu = Object.assign({}, frage.result, { [name]: wert });
+          s.put(neu, META); setze(neu);
+        };
+      });
+      if (!m) { neuLaden(); return; }
+      meta = m;
+      if (name === "lizenz") anAndereFenster();
+    });
   }
   function status() {
     return { modus, verschluesselt: !!(meta && meta.verschluesselt), kryptoVerfuegbar: !!(K() && K().verfuegbar()), uebernahme };
@@ -284,6 +456,7 @@
     const d = daten || datenExport();
     return {
       eintraege: (d.entries || []).length, befinden: (d.moods || []).length, rueckblicke: (d.reflections || []).length,
+      momente: (d.momente || []).length, erledigt: (d.schritteErledigt || []).length,
       aufgaben: (d.tasks || []).length, gedanken: (d.favoriteQuotes || []).length, profil: d.profile ? 1 : 0,
       wochenGedanken: (d.weeklyNotes || []).length + (d.weeklyNote && !d.weeklyNotes ? 1 : 0)
     };
@@ -320,6 +493,7 @@
     catch (e) { return null; }
     return datenPruefen(daten);
   }
+  const istTag = (t) => /^\d{4}-\d{2}-\d{2}$/.test(t);
   function datenPruefen(d) {
     const sauber = {};
     const liste = (x) => (Array.isArray(x) ? x : []);
@@ -334,6 +508,13 @@
       const t = /^\d{4}-\d{2}-\d{2}$/.test(d.weeklyNote.day) ? d.weeklyNote.day : tag();
       sauber.weeklyNotes = [{ id: neueId(), week: woche(t), created: tagAlsDatum(t).toISOString(), text: d.weeklyNote.text }];
     }
+    if (d.momente) sauber.momente = liste(d.momente).filter((m) => m && istTag(m.day) && typeof m.text === "string").map((m) => ({ id: String(m.id || neueId()), day: m.day, created: String(m.created || ""), art: String(m.art || ""), text: m.text }));
+    if (d.schritteErledigt) sauber.schritteErledigt = liste(d.schritteErledigt).filter((x) => x && istTag(x.day) && typeof x.text === "string").map((x) => ({ id: String(x.id || neueId()), day: x.day, text: x.text }));
+    if (d.ausgeblendet) sauber.ausgeblendet = liste(d.ausgeblendet).filter((x) => typeof x === "string");
+    if (d.entwurf && typeof d.entwurf === "object") {
+      sauber.entwurf = {};
+      ["diary", "good", "hard", "need", "weekly"].forEach((k) => { if (typeof d.entwurf[k] === "string" && d.entwurf[k]) sauber.entwurf[k] = d.entwurf[k]; });
+    }
     if (typeof d.tasksTag === "string" && /^\d{4}-\d{2}-\d{2}$/.test(d.tasksTag)) sauber.tasksTag = d.tasksTag;
     if (d.tasks) sauber.tasks = liste(d.tasks).filter((t) => t && typeof t.text === "string").map((t) => ({ id: String(t.id || neueId()), text: t.text, done: !!t.done }));
     if (d.favoriteQuotes) sauber.favoriteQuotes = liste(d.favoriteQuotes).filter((q) => typeof q === "string");
@@ -343,19 +524,21 @@
   /** Ersetzt die Daten. ersetzeAlles=true: nicht enthaltene Bereiche werden geleert. */
   async function wiederherstellen(daten, ersetzeAlles) {
     if (modus === "gesperrt") throw new Error("gesperrt");
-    await fertig();
-    const loeschen = ersetzeAlles ? DATEN.filter((k) => !(k in daten)) : [];
-    const puts = {};
-    for (const [k, v] of Object.entries(daten)) puts[k] = schluessel ? await K().verschluesseln(schluessel, v) : v;
-    if (modus !== "fluechtig") await idbAtomar(puts, loeschen);
-    loeschen.forEach((k) => cache.delete(k));
-    Object.entries(daten).forEach(([k, v]) => cache.set(k, kopie(v)));
+    const inhalt = () => new Map(ersetzeAlles ? Object.entries(daten) : [...cache, ...Object.entries(daten)]);
+    if (modus === "fluechtig") {
+      const neu = inhalt();
+      cache.clear(); neu.forEach((v, k) => cache.set(k, kopie(v)));
+      melden(DATEN);
+      return;
+    }
+    await gesamtSchreiben(schluessel, (m) => m, inhalt);
   }
 
   /* ================= Alles löschen ================= */
   async function allesLoeschen() {
     try { await fertig(); } catch (e) { /* trotzdem löschen */ }
-    cache.clear(); schluessel = null; meta = null;
+    modus = "geloescht";
+    cache.clear(); basis.clear(); schluessel = null; meta = null;
     if (db) { db.close(); db = null; }
     localStorageLeeren();
     try { sessionStorage.clear(); } catch (e) { /* egal */ }
@@ -366,7 +549,6 @@
       r.onerror = () => fehler(r.error);
       r.onblocked = () => ok(); // wird gelöscht, sobald keine Verbindung mehr offen ist
     });
-    modus = "geloescht";
   }
 
   /* ================= Datum (unverändert seit Phase 2) ================= */
@@ -401,7 +583,7 @@
   }
 
   root.LifeSpeicher = {
-    init, entsperren, sperren, lesen, schreiben, entfernen, fertig, status,
+    init, entsperren, sperren, lesen, schreiben, entfernen, fertig, status, abgleichen, zusammenfuehren,
     migrieren: () => uebernahme,
     codeFestlegen, codeAendern, codeEntfernen, einstellung, einstellungSetzen,
     sicherungLesbar, sicherungVerschluesselt, sicherungErkennen, sicherungEntschluesseln, wiederherstellen, anzahl,

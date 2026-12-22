@@ -99,6 +99,7 @@
     document.addEventListener("life:ruheraum-zu", () => { if (sperreFaellig) jetztSperren(); });
   }
   async function jetztSperren() {
+    if (root.LIFE) root.LIFE.entwurfSichern(); // angefangene Texte überstehen die Sperre
     await S().sperren();
     root.location.reload();
   }
@@ -141,6 +142,11 @@
           el("button", { class: "ghost", "data-priv": "codeAendern", text: "Code ändern" }),
           el("button", { class: "ghost", "data-priv": "codeEntfernen", text: "Schutz ausschalten" })));
     }
+    // Letzte Sicherung: nur eine freundliche Erinnerung, kein Alarm
+    const ls = S().einstellung("letzteSicherung"), ld = ls ? new Date(ls) : null;
+    $("#letzteSicherung").textContent = ld && !isNaN(ld)
+      ? "Deine letzte Sicherung hast du am " + ld.toLocaleDateString("de-DE", { day: "numeric", month: "long", year: "numeric" }) + " gespeichert." + (Date.now() - ld > 60 * 86400000 ? " Vielleicht ist es Zeit für eine neue." : "")
+      : "Auf diesem Gerät wurde noch keine Sicherung gespeichert.";
     // Dauerhafter Speicher
     const ds = $("#dauerhaftStatus");
     if (navigator.storage && navigator.storage.persisted) {
@@ -195,6 +201,7 @@
     try {
       herunterladen(await S().sicherungVerschluesselt(pw), "life-sicherung-" + heute() + "-verschluesselt.json");
       await S().einstellungSetzen("letzteSicherung", new Date().toISOString());
+      seiteAufbauen();
       D().meldung("Die Sicherung wurde gespeichert.");
     } catch (e) { console.error(e); D().meldung("Die Sicherung konnte nicht erstellt werden."); }
   }
@@ -203,6 +210,7 @@
     if (!ok) return;
     herunterladen(S().sicherungLesbar(), "life-sicherung-" + heute() + "-lesbar.json");
     await S().einstellungSetzen("letzteSicherung", new Date().toISOString());
+    seiteAufbauen();
     D().meldung("Die Sicherung wurde gespeichert.");
   }
   async function wiederherstellenAusDatei(datei) {
@@ -228,6 +236,13 @@
       : `Die Sicherung enthält ${zahl(n.eintraege, "Tagebucheintrag", "Tagebucheinträge")}, ${zahl(n.rueckblicke, "Rückblick", "Rückblicke")}, ${n.befinden} Tagesbefinden und ${zahl(n.aufgaben, "kleinen Schritt", "kleine Schritte")}. ALLE aktuellen Daten in LIFE werden dadurch ersetzt. Tipp: Speichere vorher eine Sicherung des jetzigen Stands.`;
     if (!(await D().bestaetigen(text, { ok: "Wiederherstellen" }))) return;
     try {
+      if (S().status().modus === "fluechtig") {
+        // Ohne dauerhaften Speicher würde ein Neuladen alles verlieren: direkt anzeigen und ehrlich sagen, dass es nicht bleibt
+        await S().wiederherstellen(daten, erkannt.art !== "profil");
+        seiteAufbauen();
+        D().meldung("Deine Daten sind geöffnet, bleiben aber nur bis zum Schließen dieses Fensters.");
+        return;
+      }
       await S().wiederherstellen(daten, erkannt.art !== "profil");
       sessionStorage.setItem("life_meldung", "Deine Daten wurden wiederhergestellt.");
       root.location.reload();
@@ -241,7 +256,7 @@
     seiteAufbauen();
   }
   async function allesLoeschen() {
-    if (!(await D().bestaetigen("Möchtest du wirklich ALLE Daten von LIFE auf diesem Gerät löschen? Tagebuch, Rückblicke, Tagesbefinden, Profil, kleine Schritte, Lieblingsgedanken und dein persönlicher Code werden entfernt.", { ok: "Weiter" }))) return;
+    if (!(await D().bestaetigen("Möchtest du wirklich ALLE Daten von LIFE auf diesem Gerät löschen? Tagebuch, Rückblicke, Tagesbefinden, Profil, kleine Dinge, kleine Schritte, Lieblingsgedanken und dein persönlicher Code werden entfernt.", { ok: "Weiter" }))) return;
     if (!(await D().bestaetigen("Letzte Rückfrage: Das Löschen kann nicht rückgängig gemacht werden. Hast du eine Sicherung, falls du die Daten später doch brauchst?", { ok: "Endgültig löschen" }))) return;
     try {
       await S().allesLoeschen();

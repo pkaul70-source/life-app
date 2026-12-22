@@ -9,7 +9,7 @@
  * tests/pwa-pruefen.js prüft, dass alle Dateien der App in DATEIEN stehen.
  */
 "use strict";
-const VERSION = "1.1.0";
+const VERSION = "2.0.0";
 const CACHE = "life-" + VERSION;
 const DATEIEN = [
   "./",
@@ -19,6 +19,7 @@ const DATEIEN = [
   "./manifest.webmanifest",
   "./css/app.css",
   "./css/erlebnis.css",
+  "./css/premium.css",
   "./js/inhalte.js",
   "./js/krypto.js",
   "./js/speicher.js",
@@ -32,6 +33,7 @@ const DATEIEN = [
   "./js/klang.js",
   "./js/ruheraum.js",
   "./js/garten.js",
+  "./js/wochenrueckblick.js",
   "./js/erlebnis.js",
   "./js/app.js",
   "./js/datenschutz-ui.js",

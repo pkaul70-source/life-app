@@ -21,7 +21,7 @@
     const h = document.documentElement, d = dunkel();
     h.dataset.thema = d ? "dunkel" : "hell";
     h.classList.toggle("ruhig", ruhig());
-    const m = $('meta[name="theme-color"]'); if (m) m.setAttribute("content", d ? "#171d1a" : "#596b59");
+    const m = $('meta[name="theme-color"]'); if (m) m.setAttribute("content", d ? "#1c1814" : "#f7f1e6");
     if (kopfSzene) kopfSzene.aktualisieren();
   }
   function darstellungEinrichten() {
@@ -35,21 +35,43 @@
   /* ================= Begrüßung ================= */
   const GRUSS = {
     morgen: ["Guten Morgen", "Der Tag darf langsam beginnen."],
-    tag: ["Schön, dich zu sehen", "Du musst heute nichts beweisen. Wir schauen einfach, was dir jetzt guttun könnte."],
+    tag: ["Hallo", "Du musst heute nichts beweisen."],
     abend: ["Guten Abend", "Was heute war, darf jetzt leiser werden."],
-    nacht: ["Schön, dass du da bist", "Die Nacht verlangt nichts von dir. Hier ist es ruhig."]
+    nacht: ["Es ist still geworden", "Die Nacht verlangt nichts von dir. Hier ist es ruhig."]
   };
+  // Das große Bild folgt dem Tagesgefühl; solange noch keines gewählt ist, der Tageszeit.
+  const BILDER = {
+    kueste: "Sonnige mediterrane Küste mit weißem Haus, Olivenbaum und Bougainvillea",
+    terrasse: "Mediterrane Terrasse mit Lavendel und einer Tasse Kaffee, über dem Meer steht die Sonne tief",
+    innenhof: "Stiller mediterraner Innenhof mit Zitronenbaum, Lavendel und grüner Holztür",
+    "dorf-am-meer": "Mediterrane Gasse mit Bougainvillea, die im Abendlicht zum Meer führt"
+  };
+  const NACH_GEFUEHL = { "Guter Tag": "kueste", "Durchwachsen": "terrasse", "Schwer": "innenhof", "Sehr schwer": "dorf-am-meer" };
+  const NACH_ZEIT = { morgen: "terrasse", tag: "kueste", abend: "dorf-am-meer", nacht: "dorf-am-meer" };
+  function kopfFoto(abschnitt) {
+    const heute = S().tag(), m = root.LIFE ? root.LIFE.zustand().moods.find((x) => x.day === heute) : null;
+    const name = (m && NACH_GEFUEHL[m.mood]) || NACH_ZEIT[abschnitt], bild = $("#kopfFoto");
+    $(".kopf").classList.toggle("nachts", abschnitt === "nacht");
+    if (bild.dataset.bild === name) return;
+    bild.dataset.bild = name;
+    bild.alt = BILDER[name];
+    if (bild.getAttribute("src") === "img/" + name + "-700.webp") return;
+    bild.srcset = "img/" + name + "-700.webp 700w, img/" + name + "-1400.webp 1400w";
+    bild.src = "img/" + name + "-700.webp";
+  }
   function begruessen() {
-    const [gruss, text] = GRUSS[root.LifeSzene.tagesabschnitt(new Date().getHours())];
+    const abschnitt = root.LifeSzene.tagesabschnitt(new Date().getHours()), [gruss, text] = GRUSS[abschnitt];
     const name = root.LIFE ? (root.LIFE.zustand().profile.name || "").trim() : "";
     $("#begruessung").textContent = gruss + (name ? ", " + name : "") + ".";
     $("#begruessungText").textContent = text;
+    $("#heuteDatum").textContent = new Date().toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" });
+    kopfFoto(abschnitt);
   }
 
   /* ================= Ein guter Moment von dir ================= */
   let zuletztGezeigt = "";
   function erinnerung(weiter) {
-    const heute = S().tag(), alle = root.LIFE.zustand().reflections.filter((r) => r.good && r.day < heute);
+    const heute = S().tag(), alle = root.LIFE.zustand().reflections.filter((r) => r.good && r.day < heute && root.LifeSicherheit.pruefen(r.good).stufe === 0);
     $("#erinnerungPanel").classList.toggle("hidden", !alle.length);
     if (!alle.length) return;
     // Über den Tag bleibt derselbe Moment stehen; „Einen anderen zeigen“ wählt neu.
@@ -96,7 +118,7 @@
   }
 
   /* ================= Blätter (Loslassen und erledigte Schritte) ================= */
-  const BLATTFARBEN = ["#8fab7c", "#b9c99f", "#d9b66f", "#c98f5f", "#a9bfa0"];
+  const BLATTFARBEN = ["#8b9a63", "#b9c08f", "#e0b45c", "#c9714b", "#d8a07c"];
   /** Teilchen über der Seite zeichnen. punkte: [{x, y, farbe, spaet}] in Fensterkoordinaten. */
   function teilchen(punkte, dauer, auftrieb) {
     if (ruhig() || !punkte.length) return Promise.resolve();
@@ -192,6 +214,7 @@
     document.addEventListener("change", schrittGefeiert, true);
     document.addEventListener("life:seite", (e) => seiteOffen(e.detail));
     document.addEventListener("visibilitychange", () => { if (!document.hidden) begruessen(); });
+    document.addEventListener("life:befinden", begruessen);
     seiteOffen("home");
     kopfSzene = root.LifeSzene.erstellen($("#kopfBild"), { horizont: 0.36, stillstand: ruhig });
     if (kopfSzene) kopfSzene.start(); else $("#kopfBild").classList.add("hidden");

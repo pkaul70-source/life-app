@@ -4,6 +4,8 @@
  * Phase 4: Tagebuch bearbeiten, mehrere Tagesrückblicke, Wochen-Gedanke pro Kalenderwoche,
  *          kleine Schritte beginnen täglich neu, Atem- und Sinnesübungen, Befinden im Wochenrückblick.
  * Phase 5: Antworten des Begleiters kommen aus begleiter.js / begleiter-texte.js.
+ * 2.0: Wochenrückblick (wochenrueckblick.js), kleine Dinge zum Antippen, Einladungen bei „Kleine Schritte“,
+ *      Entwurfsschutz für angefangene Texte, Abgleich zwischen mehreren offenen Fenstern (Ereignis „life:daten“).
  * - Bedienung über data-action statt onclick (ermöglicht eine strenge Sicherheitsrichtlinie)
  * - Datenzugriff nur über LifeSpeicher, Datumsangaben im festen Format
  * - Rückfragen und Meldungen über LifeDialog statt confirm()/alert()
@@ -26,6 +28,8 @@ window.LifeAppStarten = function () {
   function escapeHtml(s) {
     return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   }
+
+  const symbol = (name) => `<svg class="ico" aria-hidden="true" focusable="false"><use href="#i-${name}"/></svg>`;
 
   /* ================= Lizenz (Testphase) ================= */
   // Nach der Testphase sind nur wenige Funktionen gesperrt (siehe lizenz-ui.js). Bereits Geschriebenes bleibt erhalten.
@@ -52,7 +56,7 @@ window.LifeAppStarten = function () {
     });
     if (id === "profile") loadProfile();
     if (id === "diary") renderEntries();
-    if (id === "steps") renderTasks();
+    if (id === "steps") { renderTasks(); einladungZeigen(); }
     if (id === "progress") renderProgress();
     root.scrollTo({ top: 0, behavior: wenigBewegung() ? "auto" : "smooth" });
     document.dispatchEvent(new CustomEvent("life:seite", { detail: id }));
@@ -88,11 +92,7 @@ window.LifeAppStarten = function () {
 
   /* ================= Motivationsgedanke ================= */
   let favoriteQuotes = DB.lesen("favoriteQuotes", []);
-  function tagDesJahres(d) {
-    // Kalendertage über UTC zählen, damit die Zeitumstellung nichts verschiebt
-    return Math.round((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.UTC(d.getFullYear(), 0, 0)) / 86400000);
-  }
-  function currentQuote() { return I.gedanken[(tagDesJahres(new Date()) - 1) % I.gedanken.length]; }
+  function currentQuote() { return I.gedankeFuerTag(new Date()); }
   function renderFavoriteQuotes() {
     $("#favoriteCount").textContent = favoriteQuotes.length + " gespeichert";
     $("#favoriteQuotes").innerHTML = favoriteQuotes.length
@@ -101,7 +101,7 @@ window.LifeAppStarten = function () {
   }
   function updateFavoriteButton() {
     const saved = favoriteQuotes.includes(currentQuote()), btn = $("#saveQuoteBtn");
-    btn.textContent = saved ? "♥ Gespeichert" : "♡ Diesen Gedanken merken";
+    btn.textContent = saved ? "Gemerkt" : "Diesen Gedanken merken";
     btn.classList.toggle("secondary", !saved); btn.classList.toggle("ghost", saved);
     btn.setAttribute("aria-pressed", String(saved));
   }
@@ -137,7 +137,7 @@ window.LifeAppStarten = function () {
   function saveProfile() {
     const selected = $('input[name="supportStyle"]:checked');
     profile = { name: $("#profileName").value.trim(), supportStyle: selected ? selected.value : "mix", helpful: $("#profileHelpful").value.trim(), notes: $("#profileNotes").value.trim() };
-    if (DB.schreiben("profile", profile)) $("#profileStatus").textContent = "Gespeichert – nur in diesem Browser.";
+    if (DB.schreiben("profile", profile)) { $("#profileStatus").textContent = "Gespeichert – nur auf diesem Gerät."; document.dispatchEvent(new CustomEvent("life:befinden")); }
   }
   async function deleteProfile() {
     if (!(await fragen("Deine Profileinstellungen wirklich löschen?"))) return;
@@ -154,14 +154,65 @@ window.LifeAppStarten = function () {
 
   /* ================= Tagesbefinden ================= */
   let moods = DB.lesen("moods", []);
+  function befindenMarkieren(m) {
+    $$(".mood").forEach((b) => { const sel = b.dataset.mood === m; b.classList.toggle("selected", sel); b.setAttribute("aria-pressed", String(sel)); });
+  }
+  const befindenHeute = () => (moods.find((x) => x.day === DB.tag()) || {}).mood || "";
   function setMood(m) {
     const heute = DB.tag();
     moods = moods.filter((x) => x.day !== heute);
     moods.push({ day: heute, mood: m });
     DB.schreiben("moods", moods);
     $("#moodStatus").textContent = "Danke. Du hast „" + m + "“ für heute festgehalten.";
-    $$(".mood").forEach((b) => { const sel = b.dataset.mood === m; b.classList.toggle("selected", sel); b.setAttribute("aria-pressed", String(sel)); });
+    befindenMarkieren(m);
+    document.dispatchEvent(new CustomEvent("life:befinden"));
     root.LifeSicherheitUI.befinden(m);
+  }
+
+  /* ================= Die kleinen Dinge ================= */
+  // Antippen hält fest, dass etwas davon heute da war. Frei wie das Tagesbefinden, auch nach der Testphase.
+  let momente = DB.lesen("momente", []);
+  function renderMomente() {
+    const heute = DB.tag();
+    $("#kleineMomente").innerHTML = I.kleineMomente.map((m) => {
+      const an = momente.some((x) => x.day === heute && x.art === m.art);
+      return `<button class="little-moment${an ? " an" : ""}" data-action="momentTippen" data-art="${m.art}" aria-pressed="${an}">${symbol(m.symbol)}<b>${escapeHtml(m.name)}</b><small>${escapeHtml(m.klein)}</small></button>`;
+    }).join("");
+  }
+  function momentTippen(art) {
+    const m = I.kleineMomente.find((x) => x.art === art), heute = DB.tag();
+    if (!m) return;
+    const da = momente.some((x) => x.day === heute && x.art === art);
+    momente = da ? momente.filter((x) => !(x.day === heute && x.art === art)) : [...momente, { id: DB.neueId(), day: heute, created: new Date().toISOString(), art, text: m.name }];
+    DB.schreiben("momente", momente);
+    renderMomente();
+    $("#momenteStatus").textContent = da ? "Wieder entfernt." : "Schön. „" + m.name + "“ ist für heute festgehalten.";
+    const b = $(`#kleineMomente [data-art="${art}"]`); if (b) b.focus({ preventScroll: true });
+  }
+
+  /* ================= Angefangene Texte (Entwurfsschutz) ================= */
+  // Sperrt sich LIFE automatisch oder schließt sich das Fenster, ist ein angefangener Text beim nächsten Öffnen noch da.
+  const ENTWURF_FELDER = { diary: "#diaryText", good: "#reflectionGood", hard: "#reflectionHard", need: "#reflectionNeed", weekly: "#weeklyNote" };
+  let entwurfZeit = 0;
+  function entwurfSichern() {
+    clearTimeout(entwurfZeit); entwurfZeit = 0;
+    const e = {};
+    for (const [k, f] of Object.entries(ENTWURF_FELDER)) if ($(f).value.trim()) e[k] = $(f).value;
+    if (JSON.stringify(e) === JSON.stringify(DB.lesen("entwurf", {}))) return;
+    if (Object.keys(e).length) DB.schreiben("entwurf", e); else DB.entfernen("entwurf");
+  }
+  function entwuerfeEinrichten() {
+    const e = DB.lesen("entwurf", {});
+    for (const [k, f] of Object.entries(ENTWURF_FELDER)) {
+      const feld = $(f);
+      if (e[k] && !feld.value) feld.value = e[k];
+      feld.addEventListener("input", () => { clearTimeout(entwurfZeit); entwurfZeit = setTimeout(entwurfSichern, 700); });
+    }
+    if (e.hard || e.need) $("#reflectionMehr").open = true;
+    if (e.diary) $("#diaryStatus").textContent = "Dein angefangener Text ist noch da.";
+    if (e.good || e.hard || e.need) $("#reflectionStatus").textContent = "Dein angefangener Rückblick ist noch da.";
+    if (e.weekly) $("#weeklyStatus").textContent = "Dein angefangener Gedanke ist noch da.";
+    root.addEventListener("pagehide", () => { if (entwurfZeit) entwurfSichern(); });
   }
 
   /* ================= Tagebuch ================= */
@@ -172,7 +223,8 @@ window.LifeAppStarten = function () {
     if (!lizenzErlaubt("tagebuchNeu")) return; // Text bleibt im Feld stehen
     entries.unshift({ id: DB.neueId(), created: new Date().toISOString(), text: v });
     DB.schreiben("entries", entries);
-    $("#diaryText").value = "";
+    $("#diaryText").value = ""; $("#diaryStatus").textContent = "Bleibt nur auf diesem Gerät.";
+    entwurfSichern();
     renderEntries();
     root.LifeSicherheitUI.eintrag(v, $("#diaryPanel"));
     $("#schreibImpuls").classList.add("hidden");
@@ -234,10 +286,21 @@ window.LifeAppStarten = function () {
 
   /* ================= Kleine Schritte ================= */
   let tasks = DB.lesen("tasks", null) || I.startSchritte.map((t) => ({ id: DB.neueId(), text: t, done: false }));
+  let schritteErledigt = DB.lesen("schritteErledigt", []);
+  const erledigtId = (t, tag) => t.id + "@" + tag;
+  /** Merkt sich, was an einem Tag getan wurde. So bleibt es im Wochenrückblick und im Garten, auch wenn der Haken morgen weg ist. */
+  function erledigtMerken(t, tag, an) {
+    const id = erledigtId(t, tag), da = schritteErledigt.some((x) => x.id === id);
+    if (an === da) return;
+    schritteErledigt = an ? [...schritteErledigt, { id, day: tag, text: t.text }] : schritteErledigt.filter((x) => x.id !== id);
+    DB.schreiben("schritteErledigt", schritteErledigt);
+  }
   /** Die Haken gelten nur für einen Tag. An einem neuen Tag beginnen alle Schritte wieder offen. */
   function schritteTagPruefen() {
-    const heute = DB.tag();
-    if (DB.lesen("tasksTag", null) === heute) return false;
+    const heute = DB.tag(), tag = DB.lesen("tasksTag", null);
+    // Haken aus Version 1.x, die noch nicht festgehalten sind, gehören zu dem Tag, an dem sie gesetzt wurden
+    if (tag) tasks.filter((x) => x.done).forEach((x) => erledigtMerken(x, tag, true));
+    if (tag === heute) return false;
     const zurueck = tasks.some((x) => x.done);
     if (zurueck) { tasks.forEach((x) => { x.done = false; }); DB.schreiben("tasks", tasks); }
     DB.schreiben("tasksTag", heute);
@@ -257,19 +320,65 @@ window.LifeAppStarten = function () {
   function renderTasks() {
     const fehlend = fehlendeStartSchritte().length;
     $("#restoreTasksBtn").classList.toggle("hidden", !fehlend);
-    if (!tasks.length) { $("#taskList").innerHTML = '<p class="muted">Gerade steht hier nichts. Du kannst eine eigene kleine Aufgabe hinzufügen – oder einfach nichts tun.</p>'; return; }
-    $("#taskList").innerHTML = tasks.map((t) => `<label class="task"><input type="checkbox" ${t.done ? "checked" : ""} data-change="toggleTask" data-id="${escapeHtml(t.id)}"><span class="${t.done ? "done" : ""}">${escapeHtml(t.text)}</span><button class="ghost task-remove" data-action="removeTask" data-id="${escapeHtml(t.id)}" aria-label="Aufgabe „${escapeHtml(t.text)}“ löschen">×</button></label>`).join("");
+    const zeile = (t) => `<div class="task${t.done ? " ist-getan" : ""}"><label><input type="checkbox" ${t.done ? "checked" : ""} data-change="toggleTask" data-id="${escapeHtml(t.id)}"><span>${escapeHtml(t.text)}</span></label><button class="ghost task-remove" data-action="removeTask" data-id="${escapeHtml(t.id)}" aria-label="„${escapeHtml(t.text)}“ entfernen">×</button></div>`;
+    const offen = tasks.filter((t) => !t.done), getan = tasks.filter((t) => t.done);
+    $("#taskList").innerHTML = offen.length ? offen.map(zeile).join("")
+      : `<p class="muted">${getan.length ? "Hier ist gerade nichts offen. Lehn dich ruhig zurück." : "Gerade steht hier nichts. Du kannst etwas Eigenes hinzufügen – oder einfach nichts tun."}</p>`;
+    $("#taskDone").innerHTML = getan.map(zeile).join("");
+    $("#getanPanel").classList.toggle("hidden", !getan.length);
   }
+  let rueckmeldung = Math.floor(Math.random() * I.schrittRueckmeldungen.length);
   function toggleTask(id, v) {
     const t = tasks.find((x) => x.id === id); if (!t) return;
     schritteTagPruefen();
-    t.done = v; DB.schreiben("tasks", tasks); DB.schreiben("tasksTag", DB.tag()); renderTasks();
+    t.done = v; DB.schreiben("tasks", tasks); DB.schreiben("tasksTag", DB.tag());
+    erledigtMerken(t, DB.tag(), v);
+    renderTasks();
+    schrittStatus(v ? I.schrittRueckmeldungen[rueckmeldung++ % I.schrittRueckmeldungen.length] : "Alles gut, der Schritt ist wieder offen.");
+    const box = $(`[data-change="toggleTask"][data-id="${CSS.escape(id)}"]`); if (box) box.focus({ preventScroll: true });
   }
-  function removeTask(id) { tasks = tasks.filter((x) => x.id !== id); DB.schreiben("tasks", tasks); renderTasks(); }
+  let entfernt = null; // zuletzt entfernter Schritt, für „Rückgängig“
+  function schrittStatus(text, rueckgaengig) {
+    const p = $("#taskStatus");
+    p.textContent = text;
+    if (!rueckgaengig) return;
+    const b = document.createElement("button");
+    b.className = "ghost"; b.dataset.action = "schrittZurueck"; b.textContent = "Rückgängig";
+    p.append(" ", b);
+    b.focus({ preventScroll: true });
+  }
+  function removeTask(id) {
+    const stelle = tasks.findIndex((x) => x.id === id); if (stelle < 0) return;
+    entfernt = { schritt: tasks[stelle], stelle };
+    tasks = tasks.filter((x) => x.id !== id); DB.schreiben("tasks", tasks); renderTasks();
+    schrittStatus("„" + entfernt.schritt.text + "“ ist entfernt.", true);
+  }
+  function schrittZurueck() {
+    if (!entfernt) return;
+    tasks.splice(entfernt.stelle, 0, entfernt.schritt);
+    const id = entfernt.schritt.id; entfernt = null;
+    DB.schreiben("tasks", tasks); renderTasks(); schrittStatus("Wieder da.");
+    const box = $(`[data-change="toggleTask"][data-id="${CSS.escape(id)}"]`); if (box) box.focus();
+  }
   function addTask() {
     const v = $("#newTask").value.trim();
-    if (!v) return;
+    if (!v) { schrittStatus("Schreib eine Kleinigkeit hinein, wenn du möchtest."); return; }
     tasks.push({ id: DB.neueId(), text: v, done: false }); DB.schreiben("tasks", tasks); $("#newTask").value = ""; renderTasks();
+    schrittStatus("Steht bereit. Wann und ob, entscheidest du.");
+    root.LifeSicherheitUI.eintrag(v, $("#schrittPanel"));
+  }
+  let einladungNr = 0;
+  function einladungZeigen() {
+    const text = I.einladungFuerTag(new Date(), einladungNr), da = tasks.some((t) => t.text === text);
+    $("#einladungText").textContent = text;
+    $("#einladungNehmen").disabled = da;
+    $("#einladungNehmen").textContent = da ? "Steht in deiner Liste" : "Das mag ich heute";
+  }
+  function einladungNehmen() {
+    const text = I.einladungFuerTag(new Date(), einladungNr);
+    if (!tasks.some((t) => t.text === text)) { tasks.unshift({ id: DB.neueId(), text, done: false }); DB.schreiben("tasks", tasks); }
+    renderTasks(); einladungZeigen(); schrittStatus("Schön. Es steht jetzt ganz oben, ohne Eile.");
+    const box = $('#taskList [data-change="toggleTask"]'); if (box) box.focus({ preventScroll: true });
   }
 
   /* ================= Begleiter ================= */
@@ -330,9 +439,10 @@ window.LifeAppStarten = function () {
   /* ================= Ruhe finden ================= */
   const ATEM = {
     ruhig: { ein: 4, aus: 4, name: "Ruhig atmen" },
-    lang: { ein: 4, aus: 6, name: "Länger ausatmen" }
+    lang: { ein: 4, aus: 6, name: "Länger ausatmen" },
+    weit: { ein: 5, aus: 5, name: "Langsam und weit" }
   };
-  const ATEM_DAUER_MS = 2 * 60 * 1000; // endet von selbst nach etwa zwei Minuten
+  const atemMinuten = () => Number($("#breathDauer").value) || 2; // endet danach von selbst, immer nach einem Ausatmen
   const wenigBewegung = () => root.LifeErlebnis ? root.LifeErlebnis.ruhig() : !!(root.matchMedia && root.matchMedia("(prefers-reduced-motion: reduce)").matches);
   const gewachsen = (text) => { if (root.LifeErlebnis) root.LifeErlebnis.gewachsen(text); };
   let atemArt = "ruhig", breathing = false, breathTimer = null, atemEnde = 0;
@@ -355,7 +465,7 @@ window.LifeAppStarten = function () {
   }
   function toggleBreath() {
     if (breathing) { atemStoppen(false); return; }
-    breathing = true; atemEnde = Date.now() + ATEM_DAUER_MS;
+    breathing = true; atemEnde = Date.now() + atemMinuten() * 60000;
     $("#breathBtn").textContent = "Übung beenden";
     const el = $("#breath"), a = ATEM[atemArt];
     let einatmen = true;
@@ -403,7 +513,8 @@ window.LifeAppStarten = function () {
 
   /* ================= Entwicklung & Wochenrückblick ================= */
   let reflections = DB.lesen("reflections", []);
-  const MOOD_REIHENFOLGE = ["Guter Tag", "Durchwachsen", "Schwer", "Sehr schwer"];
+  let ausgeblendet = DB.lesen("ausgeblendet", []);
+  const MOOD_SYMBOL = { "Guter Tag": "sonne", "Durchwachsen": "wolkig", "Schwer": "regen", "Sehr schwer": "mond" };
   // Wochen-Gedanken: einer pro Kalenderwoche. Ein früherer einzelner Wochen-Gedanke wird übernommen.
   let weeklyNotes = DB.lesen("weeklyNotes", null);
   if (!weeklyNotes) {
@@ -420,37 +531,50 @@ window.LifeAppStarten = function () {
     const kurz = (t) => DB.tagAlsDatum(t).toLocaleDateString("de-DE", { day: "numeric", month: "numeric" });
     return "KW " + Number(w.slice(6)) + " · " + kurz(s.von) + " – " + DB.tagAnzeigen(s.bis);
   }
+  let wochenZurueck = 0; // 0 = die letzten sieben Tage, 1 = die sieben davor …
+  const istKrise = (text) => root.LifeSicherheit.pruefen(text).stufe > 0;
+  function renderWoche() {
+    const W = root.LifeWoche, z = root.LIFE ? root.LIFE.zustand() : null;
+    if (!z) return;
+    const w = W.erstellen(z, { bis: W.tagPlus(DB.tag(), -7 * wochenZurueck), krise: istKrise });
+    const kurz = (t, o) => DB.tagAlsDatum(t).toLocaleDateString("de-DE", o || { day: "numeric", month: "short" });
+    $("#wocheName").textContent = wochenZurueck ? kurz(w.von) + " – " + kurz(w.bis) : "Letzte 7 Tage";
+    const erster = W.ersterTag(z);
+    $("#wocheZurueck").disabled = !erster || erster >= w.von;
+    $("#wocheVor").disabled = !wochenZurueck;
+    const name = (profile.name || "").trim();
+    const teile = [];
+    if (w.momente.length || w.kleineMomente.length) {
+      teile.push(`<h3>${symbol("untergang")}Schöne Momente</h3>`
+        + (w.momente.length ? `<ul class="woche-momente">${w.momente.map((m) => `<li><q>${escapeHtml(m.text)}</q><span class="muted">${escapeHtml(kurz(m.tag, { weekday: "long" }))} · ${escapeHtml(m.quelle)}</span><button class="ghost klein" data-action="momentAusblenden" data-id="${escapeHtml(m.id)}" aria-label="„${escapeHtml(m.text.slice(0, 60))}“ hier nicht zeigen">Nicht zeigen</button></li>`).join("")}</ul>` : "")
+        + (w.kleineMomente.length ? `<ul class="woche-marken">${w.kleineMomente.map((t) => `<li>${escapeHtml(t)}</li>`).join("")}</ul>` : ""));
+    }
+    if (w.ausgeblendet) teile.push('<p class="m0"><button class="ghost klein" data-action="momenteEinblenden">Ausgeblendete Momente wieder zeigen</button></p>');
+    if (w.fuerDich.length || w.schritte.length) {
+      teile.push(`<h3>${symbol("blatt")}Das hast du für dich getan</h3>`
+        + (w.schritte.length ? `<ul class="woche-marken gruen">${w.schritte.map((t) => `<li>${escapeHtml(t)}</li>`).join("")}</ul>` : "")
+        + (w.fuerDich.length ? `<ul class="woche-saetze">${w.fuerDich.map((t) => `<li>${escapeHtml(t)}</li>`).join("")}</ul>` : ""));
+    }
+    if (!w.leer) {
+      teile.push(`<h3>${symbol("sonne")}Deine Tage</h3><ul class="mood-week" aria-label="Diese sieben Tage im Überblick">${w.tage.map((t) => `<li class="${t.mood ? "hat-wert" : ""}"><span>${escapeHtml(kurz(t.tag, { weekday: "short" }))}</span>${t.mood ? symbol(MOOD_SYMBOL[t.mood] || "wolkig") : '<i aria-hidden="true"></i>'}<b>${t.mood ? escapeHtml(t.mood) : '<span class="visually-hidden">ohne Angabe</span>'}</b>${t.moment ? '<em aria-hidden="true"></em><span class="visually-hidden">mit schönem Moment</span>' : ""}</li>`).join("")}</ul>`);
+    }
+    teile.push(`<div class="woche-abschluss ton-${w.ton}">${name ? `<b>Für dich, ${escapeHtml(name)}</b>` : "<b>Für dich</b>"}<p>${escapeHtml(w.botschaft)}</p>${w.hilfe ? '<button class="ghost" data-action="showPage" data-page="help">Menschen, die zuhören</button>' : ""}</div>`);
+    $("#weeklySummary").innerHTML = teile.join("");
+  }
+  function wocheBlaettern(n) { wochenZurueck = Math.max(0, wochenZurueck + n); renderWoche(); }
+  function momentAusblenden(id) {
+    ausgeblendet = [...ausgeblendet, id]; DB.schreiben("ausgeblendet", ausgeblendet); renderWoche();
+    $("#weeklyPanel").focus({ preventScroll: true });
+    meldung("Dieser Satz erscheint hier nicht mehr. Dein Eintrag bleibt unverändert.");
+  }
+  function momenteEinblenden() { ausgeblendet = []; DB.schreiben("ausgeblendet", ausgeblendet); renderWoche(); $("#weeklyPanel").focus({ preventScroll: true }); }
+
   function renderProgress() {
     const befinden = moods.slice().sort((a, b) => b.day.localeCompare(a.day)).map((m) => `<div class="entry">${escapeHtml(DB.tagAnzeigen(m.day))} – ${escapeHtml(m.mood)}</div>`);
     $("#moodHistory").innerHTML = befinden.length
       ? befinden.slice(0, 7).join("") + (befinden.length > 7 ? `<details><summary>Frühere Tage (${befinden.length - 7})</summary>${befinden.slice(7).join("")}</details>` : "")
       : "Noch keine Rückmeldungen gespeichert.";
-    $("#entryCount").textContent = entries.length + " Einträge";
-    const ab = DB.tageZurueck(6), heute = DB.tag();
-    const imZeitraum = (t) => t >= ab && t <= heute;
-    const recentMoods = moods.filter((m) => imZeitraum(m.day));
-    const recentRefs = reflections.filter((r) => imZeitraum(r.day));
-    let summary = "";
-    summary += `<div class="week-line"><b>${recentMoods.length}</b> Tagesrückmeldungen in den letzten sieben Tagen</div>`;
-    if (recentMoods.length) {
-      const tage = [];
-      for (let i = 6; i >= 0; i--) {
-        const t = DB.tageZurueck(i), m = moods.find((x) => x.day === t);
-        const name = DB.tagAlsDatum(t).toLocaleDateString("de-DE", { weekday: "short" });
-        tage.push(`<li><span>${escapeHtml(name)}</span><b>${m ? escapeHtml(m.mood) : "–"}</b></li>`);
-      }
-      const haeufig = MOOD_REIHENFOLGE.map((name) => [name, recentMoods.filter((x) => x.mood === name).length]).filter(([, n]) => n);
-      summary += `<div class="week-line"><b>So hast du deine Tage selbst eingeschätzt:</b><ul class="mood-week" aria-label="Tagesbefinden der letzten sieben Tage">${tage.join("")}</ul>`
-        + `<span class="muted">${haeufig.map(([name, n]) => `${escapeHtml(name)}: ${n}×`).join(" · ")}</span></div>`;
-    }
-    summary += `<div class="week-line"><b>${recentRefs.length}</b> kleine Tagesrückblicke festgehalten</div>`;
-    const highlights = recentRefs.filter((r) => r.good).map((r) => r.good);
-    if (highlights.length) summary += `<div class="week-line"><b>Gute Momente, die du festgehalten hast:</b><ul>${highlights.map((x) => `<li>${escapeHtml(x)}</li>`).join("")}</ul></div>`;
-    else summary += '<div class="week-line">Vielleicht gab es einen kleinen guten Moment, den du gar nicht aufgeschrieben hast. Du musst ihn nicht suchen.</div>';
-    const hard = recentRefs.filter((r) => r.hard).length;
-    if (hard) summary += `<div class="week-line">Du hast ${hard} schwierige ${hard === 1 ? "Situation" : "Situationen"} notiert. Danke, dass du ihnen Raum gegeben hast.</div>`;
-    summary += '<div class="week-line">Diese Zahlen sagen nichts darüber aus, wie gut oder schlecht deine Woche war. Sie zeigen nur, was du festgehalten hast.</div>';
-    $("#weeklySummary").innerHTML = summary;
+    renderWoche();
     const dieseWoche = DB.woche();
     const sortiert = weeklyNotes.slice().sort((a, b) => b.week.localeCompare(a.week));
     const notizHtml = (n) => `<div class="entry"><b>${n.week === dieseWoche ? "Diese Woche" : "Woche"} · ${escapeHtml(wocheAnzeigen(n.week))}</b><p class="text-pre">${escapeHtml(n.text)}</p>`
@@ -459,8 +583,9 @@ window.LifeAppStarten = function () {
     $("#weeklySaved").innerHTML = aktuell.map(notizHtml).join("")
       + (frueher.length ? `<details class="mt12"><summary>Frühere Wochen-Gedanken (${frueher.length})</summary>${frueher.map(notizHtml).join("")}</details>` : "");
     $("#weeklySaveBtn").textContent = aktuell.length ? "Wochen-Gedanken aktualisieren" : "Wochen-Gedanken speichern";
-    $("#reflectionHistory").innerHTML = reflections.length
-      ? reflections.slice().sort((a, b) => (b.day + (b.created || "")).localeCompare(a.day + (a.created || ""))).map((r) => `<div class="entry"><b>${escapeHtml(DB.tagAnzeigen(r.day))}${uhrzeit(r)}</b>${r.good ? `<p><b>Ein guter Moment:</b> ${escapeHtml(r.good)}</p>` : ""}${r.hard ? `<p><b>Schwierig war:</b> ${escapeHtml(r.hard)}</p>` : ""}${r.need ? `<p><b>Gutgetan hätte:</b> ${escapeHtml(r.need)}</p>` : ""}<button class="ghost" data-action="deleteReflection" data-id="${escapeHtml(r.id)}">Rückblick löschen</button></div>`).join("")
+    const rueckblicke = reflections.slice().sort((a, b) => (b.day + (b.created || "")).localeCompare(a.day + (a.created || ""))).map((r) => `<div class="entry"><b>${escapeHtml(DB.tagAnzeigen(r.day))}${uhrzeit(r)}</b>${r.good ? `<p><b>Ein guter Moment:</b> ${escapeHtml(r.good)}</p>` : ""}${r.hard ? `<p><b>Schwierig war:</b> ${escapeHtml(r.hard)}</p>` : ""}${r.need ? `<p><b>Gutgetan hätte:</b> ${escapeHtml(r.need)}</p>` : ""}<button class="ghost" data-action="deleteReflection" data-id="${escapeHtml(r.id)}">Rückblick löschen</button></div>`);
+    $("#reflectionHistory").innerHTML = rueckblicke.length
+      ? rueckblicke.slice(0, 5).join("") + (rueckblicke.length > 5 ? `<details class="mt12"><summary>Frühere Rückblicke (${rueckblicke.length - 5})</summary>${rueckblicke.slice(5).join("")}</details>` : "")
       : "Noch keine Rückblicke gespeichert.";
     gartenZeigen();
   }
@@ -485,6 +610,7 @@ window.LifeAppStarten = function () {
     if (!DB.schreiben("weeklyNotes", weeklyNotes)) return;
     wocheBearbeiten = false;
     $("#weeklyNote").value = ""; $("#weeklyStatus").textContent = "Dein Gedanke ist gespeichert.";
+    entwurfSichern();
     renderProgress();
     root.LifeSicherheitUI.eintrag(text, $("#weeklyPanel"));
   }
@@ -511,6 +637,7 @@ window.LifeAppStarten = function () {
     reflections.push({ id: DB.neueId(), day: heute, created: new Date().toISOString(), good, hard, need });
     if (!DB.schreiben("reflections", reflections)) return;
     $("#reflectionGood").value = ""; $("#reflectionHard").value = ""; $("#reflectionNeed").value = "";
+    entwurfSichern();
     $("#reflectionStatus").textContent = "Dein Rückblick ist gespeichert. Danke, dass du dir diesen Moment genommen hast.";
     root.LifeSicherheitUI.eintrag([good, hard, need].join(" | "), $("#reflectionPanel"));
     gewachsen([good, hard, need].join(" | "));
@@ -532,7 +659,10 @@ window.LifeAppStarten = function () {
     sendChat, quick: (b) => quick(b.dataset.text),
     setConversationMode: (b) => setConversationMode(b.dataset.mode),
     clearChat, startSituation,
-    addTask, removeTask: (b) => removeTask(b.dataset.id),
+    addTask, removeTask: (b) => removeTask(b.dataset.id), schrittZurueck, einladungNehmen,
+    einladungAndere: () => { einladungNr++; einladungZeigen(); },
+    momentTippen: (b) => momentTippen(b.dataset.art), momentAusblenden: (b) => momentAusblenden(b.dataset.id), momenteEinblenden,
+    wocheZurueck: () => wocheBlaettern(1), wocheVor: () => wocheBlaettern(-1),
     toggleBreath, saveWeeklyNote, deleteWeeklyNote: (b) => deleteWeeklyNote(b.dataset.id),
     deleteReflection: (b) => deleteReflection(b.dataset.id)
   };
@@ -567,15 +697,34 @@ window.LifeAppStarten = function () {
     const zurueckgesetzt = schritteTagPruefen();
     if (letzterTag === DB.tag()) { if (zurueckgesetzt) renderTasks(); return; }
     letzterTag = DB.tag();
-    renderTasks();
-    renderDailyQuote();
-    const heute = moods.find((x) => x.day === letzterTag);
-    $$(".mood").forEach((b) => { const sel = !!heute && b.dataset.mood === heute.mood; b.classList.toggle("selected", sel); b.setAttribute("aria-pressed", String(sel)); });
-    if (!heute) $("#moodStatus").textContent = "";
+    renderTasks(); einladungNr = 0; einladungZeigen();
+    renderDailyQuote(); renderMomente(); $("#momenteStatus").textContent = "";
+    const heute = befindenHeute();
+    befindenMarkieren(heute);
+    if (!heute) { $("#moodStatus").textContent = ""; root.LifeSicherheitUI.befinden(""); }
+    document.dispatchEvent(new CustomEvent("life:befinden"));
   }
+
+  /* ================= Änderungen aus anderen Fenstern oder nach einer Wiederherstellung übernehmen ================= */
+  const NACHLADEN = {
+    favoriteQuotes: () => { favoriteQuotes = DB.lesen("favoriteQuotes", []); renderFavoriteQuotes(); updateFavoriteButton(); },
+    profile: () => { profile = Object.assign(leeresProfil(), DB.lesen("profile", {})); if (!document.activeElement || !document.activeElement.closest("#profile")) loadProfile(); },
+    moods: () => { moods = DB.lesen("moods", []); befindenMarkieren(befindenHeute()); document.dispatchEvent(new CustomEvent("life:befinden")); },
+    entries: () => { entries = DB.lesen("entries", []); if (!bearbeitet) renderEntries(); },
+    tasks: () => { tasks = DB.lesen("tasks", null) || tasks; renderTasks(); },
+    schritteErledigt: () => { schritteErledigt = DB.lesen("schritteErledigt", []); },
+    momente: () => { momente = DB.lesen("momente", []); renderMomente(); },
+    ausgeblendet: () => { ausgeblendet = DB.lesen("ausgeblendet", []); },
+    reflections: () => { reflections = DB.lesen("reflections", []); },
+    weeklyNotes: () => { weeklyNotes = DB.lesen("weeklyNotes", []); }
+  };
+  document.addEventListener("life:daten", (e) => {
+    e.detail.forEach((k) => { if (NACHLADEN[k]) NACHLADEN[k](); });
+    if (!$("#progress").classList.contains("hidden")) renderProgress();
+  });
   document.addEventListener("visibilitychange", () => {
-    if (document.hidden) { if (breathing) atemStoppen(false); return; }
-    tagesWechselPruefen();
+    if (document.hidden) { if (breathing) atemStoppen(false); if (entwurfZeit) entwurfSichern(); return; }
+    DB.abgleichen().then(tagesWechselPruefen);
   });
 
   /* ================= Start ================= */
@@ -586,19 +735,21 @@ window.LifeAppStarten = function () {
     enterSendet("#newTask", addTask);
     $("#diarySearch").addEventListener("input", renderEntries);
     const heute = moods.find((x) => x.day === DB.tag());
-    if (heute) setMood(heute.mood);
-    renderTasks();
+    if (heute) { befindenMarkieren(heute.mood); $("#moodStatus").textContent = "Du hast „" + heute.mood + "“ für heute festgehalten."; root.LifeSicherheitUI.befinden(heute.mood); }
+    renderTasks(); renderMomente(); einladungZeigen(); entwuerfeEinrichten();
+    $("#breathDauer").addEventListener("change", () => { if (breathing) { atemStoppen(false); toggleBreath(); } });
     fillSituationSelect();
     root.LifeSicherheitUI.hilfeSeite();
     $("#companionLimits").textContent = root.LIFE_SICHERHEIT.grenzen;
     renderDailyQuote();
+    $("#chat .bubble.bot").textContent = gespraech.ankommen(root.LifeSzene ? root.LifeSzene.tagesabschnitt(new Date().getHours()) : "tag");
   }
 
   // Für sicherheit-ui.js und für automatische Tests
   root.addBubble = addBubble;
   root.showPage = showPage;
-  root.LIFE = { uebernahme: UEBERNAHME, replyFor, detectCategory, gespraech, currentQuote, renderProgress, setMood, start, tagesWechselPruefen,
-    zustand: () => ({ profile, entries, moods, reflections, tasks, favoriteQuotes, weeklyNotes, breathing }) };
+  root.LIFE = { uebernahme: UEBERNAHME, replyFor, detectCategory, gespraech, currentQuote, renderProgress, setMood, start, tagesWechselPruefen, entwurfSichern,
+    zustand: () => ({ profile, entries, moods, reflections, tasks, favoriteQuotes, weeklyNotes, momente, schritteErledigt, ausgeblendet, breathing }) };
 
   start();
 };

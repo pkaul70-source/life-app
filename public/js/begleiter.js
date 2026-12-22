@@ -43,8 +43,13 @@
       /\bmuede\b/, /\bmuedigkeit\b/, /\bwach\b/, /\b(jede|die ganze|letzte|heute) nacht\b/, /\bnaechte\b/, /\balbtra/, /\btraeume\b/, /\bnicht schlafen\b/, /\bins bett\b/, /\bim bett\b/]],
     ["Schwierige Tage", [/\brueckschritt/, /\brueckschlag/, /\bgescheitert/, /\bfehler\b/, /\benttaeuscht/, /\bschlechte[rn]? tag/, /\bmiese[rn]? tag/, /\bschwere[rn]? tag/,
       /\bneustart\b/, /\balles schief\b/, /\bgereizt\b/, /\bduennhaeutig\b/, /\bjahrestag\b/, /\bratschlaege\b/]],
-    ["Alltagsprobleme", [/\bhaushalt/, /\bpapierkram\b/, /\beinkauf/, /\btermin/, /\banruf/, /\broutine/, /\btagesplan/, /\btagesstruktur/, /\barbeit\b/, /\bchef(in)?\b/,
-      /\brechnung/, /\bbehoerde/, /\bwaesche\b/, /\bputzen\b/, /\baufraeumen\b/, /\bstreit/, /\bgeld\b/, /\bfinanz/, /\bessen\b/, /\btrinke\b/, /\bvor die tuer\b/]],
+    ["Streit und Beziehungen", [/\bstreit/, /\bgestritten\b/, /\bzoff\b/, /\bkrach mit\b/, /\bhoert mir (einfach |nie |gar |nicht |mal )*(nicht )?zu\b/, /\bhat mich (angeschrien|verletzt|ignoriert|versetzt|verlassen|belogen)\b/,
+      /\bschluss gemacht\b/, /\bgetrennt\b/, /\btrennung\b/, /\bscheidung\b/, /\bredet nicht mehr mit mir\b/, /\bbeleidigt\b/, /\bschwiegermutter\b/]],
+    ["Geldsorgen", [/\bgeld(sorgen|probleme)?\b/, /\bfinanz/, /\bschulden\b/, /\bmiete\b/, /\brechnung(en)?\b/, /\bmahnung/, /\bkonto\b/, /\bpleite\b/]],
+    ["Körper und Gesundheit", [/\bkrank\b/, /\bkrankheit/, /\bschmerz/, /\bkopfweh\b/, /\bmigraene\b/, /\berkaeltet\b/, /\bfieber\b/, /\bkrankenhaus\b/, /\boperation\b/, /\boperiert\b/, /\bdiagnose\b/]],
+    ["Arbeit", [/\barbeit(en|splatz|stag|skollege[n]?|skollegin)?\b/, /\bjob\b/, /\bchef(in)?\b/, /\bkolleg(e|en|in|innen)\b/, /\bfeierabend\b/, /\bbuero\b/, /\bkuendig/, /\bgekuendigt\b/, /\bkund(e|en|in)\b/, /\bschicht\b/, /\bueberstunden\b/]],
+    ["Alltagsprobleme", [/\bhaushalt/, /\bpapierkram\b/, /\beinkauf/, /\btermin/, /\banruf/, /\broutine/, /\btagesplan/, /\btagesstruktur/,
+      /\bbehoerde/, /\bwaesche\b/, /\bputzen\b/, /\baufraeumen\b/, /\bessen\b/, /\btrinke\b/, /\bvor die tuer\b/]],
     ["Positive Momente", [/\bfreue? mich\b/, /\bfreude\b/, /\bgefreut\b/, /\bschoen(e[nrs]?)?\b/, /\bgelungen\b/, /\bgelacht\b/, /\blachen\b/, /\bstolz\b/, /\bleichter\b/,
       /\bgut getan\b/, /\bgutgetan\b/, /\btat gut\b/, /\bgluecklich/, /\bdankbar\b/, /\bgeschafft\b/, /\bguter tag\b/, /\bgenossen\b/]]
   ];
@@ -78,10 +83,17 @@
     ["schritt", /\b(kleinen schritt|was soll ich (jetzt )?tun|was kann ich (jetzt )?(machen|tun)|eine loesung|einen rat|einen tipp|was hilft)\b/],
     ["guteNacht", /\b(gute nacht|schlaf gut|ich geh(e)? (jetzt )?schlafen)\b/],
     ["abschied", /\b(tschuess|tschau|ciao|bis (morgen|bald|spaeter|dann)|auf wiedersehen|ich muss (jetzt )?(los|weg|gehen)|mach'?s gut)\b/],
+    ["wieGehts", /\b(wie geht'?s( dir)?|wie geht es dir|und dir|alles gut bei dir)\b/],
+    ["entschuldigung", /^ (sorry|entschuldigung|entschuldige|tut mir leid)( [a-z]+){0,5} $/],
+    ["langeweile", /\b(mir ist (so |total )?langweilig|langeweile)\b/],
+    ["gehtMittel", /\b(so ?la ?la|geht so|es geht so|mittelmaessig|mal so mal so|weder gut noch schlecht|ganz okay|ganz ok)\b/],
+    ["gehtSchlecht", /\b(mir geht(s| es|'s)? (heute |gerade |im moment |momentan )?(echt |so |sehr |richtig |ziemlich |total |wirklich |gar |ueberhaupt )?(nicht (so |besonders |wirklich |sehr )?gut|schlecht|mies|beschissen|dreckig|elend|bescheiden)|fuehle? mich (heute |gerade )?(echt |so |sehr |richtig |ziemlich |total )?(schlecht|mies|elend|nicht (so |besonders )?(gut|wohl)))\b/],
+    ["gehtGut", /\b(mir geht(s| es|'s)? (heute |gerade |im moment |momentan )?(eigentlich |echt |so |sehr |richtig |ziemlich |ganz |wieder )?(gut|super|prima|besser|blendend)|fuehle? mich (heute |gerade )?(echt |so |sehr |richtig |ganz |wieder )?(gut|wohl|super|besser))\b/],
     ["danke", /\b(danke|dankeschoen|vielen dank|hat (mir )?(gut )?geholfen|das tat gut)\b/]
   ];
   const GRUSS = /^ (hallo|hi|hey|huhu|moin|servus|guten (morgen|tag|abend)|gruess? (dich|gott))( [a-z]+)?( [a-z]+)? $/;
   const ZUSTIMMUNG = /^ (ja|jaa+|jo|genau|stimmt|richtig|eher ja|ja genau|ja schon|kann sein|vielleicht|irgendwie schon|ein bisschen|schon|ok|okay)( [a-z]+){0,4} $/;
+  const NEIN = /^ (nein|nee|noe|ne|eher nicht|lieber nicht|nicht wirklich|gar nicht|auf keinen fall)( [a-z]+){0,3} $/;
   const UNKLAR = /\b(weiss (ich )?nicht|keine ahnung|weiss nicht|keinen plan|kann ich nicht sagen|schwer zu sagen)\b/;
 
   function absichtErkennen(text) {
@@ -94,6 +106,7 @@
     }
     if (GRUSS.test(n)) return "gruss";
     if (UNKLAR.test(n) && woerter <= 8) return "unklar";
+    if (NEIN.test(n)) return "nein";
     if (ZUSTIMMUNG.test(n)) return "zustimmung";
     return null;
   }
@@ -112,7 +125,7 @@
     let gemerkt = {};          // Pool-Schlüssel → Set der benutzten Stellen
     let letzteAntwort = "";
     let modus = "open";        // "open" | "listen" | "step"
-    let thema = null, tiefe = 0, angeboten = {}, nameGenannt = false, antworten = 0;
+    let thema = null, tiefe = 0, angeboten = {}, nameGenannt = false, antworten = 0, ohneFrage = 0;
 
     /** Wählt einen Satz aus einem Vorrat, der in diesem Gespräch noch nicht vorkam. */
     function waehle(schluessel, liste) {
@@ -157,26 +170,34 @@
 
     function themaAntwort(t, profil) {
       const d = texte.themen[t];
+      const wechsel = !!thema && t !== thema && antworten > 0;
       if (t !== thema) { thema = t; tiefe = 0; }
       let text;
+      const lang = woerterZahl >= 45 ? waehle("langerText", texte.allgemein.langerText) + " " : "";
       if (tiefe === 0) {
-        text = anrede(profil) + waehle(t + ".einstiege", d.einstiege) + " " + frageZumThema(t, profil);
+        text = (wechsel ? waehle("uebergang", texte.allgemein.uebergang) + " " : lang || anrede(profil)) + waehle(t + ".einstiege", d.einstiege) + " " + frageZumThema(t, profil);
       } else if (tiefe >= 3 && !angeboten[t]) {
         angeboten[t] = true;
         tiefe++;
         return fertig({ text: waehle("bestaetigung", texte.allgemein.bestaetigung) + " " + waehle(t + ".abschluss", d.abschluss), angebot: d.angebot, thema: t });
+      } else if (tiefe >= 2 && antworten - ohneFrage >= 4 && modus !== "step") {
+        // Ein Gespräch ist kein Fragebogen: ab und zu bleibt ein Satz ohne Frage stehen
+        ohneFrage = antworten;
+        text = (lang || waehle("bestaetigung", texte.allgemein.bestaetigung) + " ") + waehle("raum", texte.allgemein.raum);
       } else {
-        text = waehle("bestaetigung", texte.allgemein.bestaetigung) + " " + frageZumThema(t, profil);
+        text = (lang || waehle("bestaetigung", texte.allgemein.bestaetigung) + " ") + frageZumThema(t, profil);
       }
       tiefe++;
       return fertig({ text, thema: t });
     }
 
+    let woerterZahl = 0;
     /** Antwort auf eine freie Nachricht (nach der Sicherheitsprüfung). */
     function antwort(text, profil) {
       const a = texte.allgemein;
       const absicht = absichtErkennen(text);
       const erkannt = themaErkennen(text);
+      woerterZahl = normalisieren(text).trim().split(" ").length;
 
       if (absicht === "transparenz") return fertig({ text: a.transparenz });
       if (absicht === "faehigkeit") return fertig({ text: a.faehigkeit, angebot: texte.hilfeAngebot });
@@ -195,6 +216,18 @@
         return fertig({ text: waehle("begruessung", a.begruessung) });
       }
 
+      if (absicht === "wieGehts" && woerterZahl <= 10) return fertig({ text: waehle("wieGehts", a.wieGehts) });
+      if (absicht === "entschuldigung") return fertig({ text: waehle("entschuldigung", a.entschuldigung) });
+      if (absicht === "nein") return fertig({ text: modus === "listen" ? waehle("raum", a.raum) : waehle("nein", a.nein) });
+      // „Mir geht es gut/schlecht“ nur, wenn kein genaueres Thema genannt ist
+      if (absicht === "gehtSchlecht" && (!erkannt || erkannt === "Positive Momente")) return fertig({ text: anrede(profil) + (modus === "listen" ? waehle("zuhoeren", a.zuhoeren) : waehle("gehtSchlecht", a.gehtSchlecht)) });
+      if (absicht === "gehtGut" && (!erkannt || erkannt === "Positive Momente")) return fertig({ text: waehle("gehtGut", a.gehtGut) });
+      if (absicht === "gehtMittel" && !erkannt) return fertig({ text: waehle("gehtMittel", a.gehtMittel) });
+      if (absicht === "langeweile" && !erkannt) return fertig({ text: waehle("langeweile", a.langeweile), angebot: { seite: "steps", text: "Kleine Schritte ansehen" } });
+      if (erkannt === "Schlafprobleme" && thema !== erkannt && modus === "open" && /\bmuede\b/.test(normalisieren(text)) && !/\b(schlaf|einschlaf|nacht|naecht|wach)/.test(normalisieren(text))) {
+        thema = erkannt; tiefe = 1;
+        return fertig({ text: anrede(profil) + waehle("muede", a.muede), thema });
+      }
       if (erkannt) return themaAntwort(erkannt, profil);
 
       if (absicht === "unklar") {
@@ -221,15 +254,17 @@
 
     function modusSetzen(m) { modus = m === "listen" || m === "step" ? m : "open"; return modus; }
     function zuruecksetzen() {
-      gemerkt = {}; letzteAntwort = ""; modus = "open"; thema = null; tiefe = 0; angeboten = {}; nameGenannt = false; antworten = 0;
+      gemerkt = {}; letzteAntwort = ""; modus = "open"; thema = null; tiefe = 0; angeboten = {}; nameGenannt = false; antworten = 0; ohneFrage = 0;
     }
+    /** Erster Satz im Gespräch. abschnitt: "morgen" | "tag" | "abend" | "nacht" */
+    function ankommen(abschnitt) { return waehle("ankommen." + abschnitt, texte.allgemein.ankommen[abschnitt] || texte.allgemein.ankommen.tag); }
     return {
-      antwort, situation, modusSetzen, zuruecksetzen,
+      ankommen, antwort, situation, modusSetzen, zuruecksetzen,
       zustand: () => ({ modus, thema, tiefe, antworten })
     };
   }
 
-  const api = { erstellen, themaErkennen, absichtErkennen, normalisieren, nameBereinigen, version: "1.0.0-phase5" };
+  const api = { erstellen, themaErkennen, absichtErkennen, normalisieren, nameBereinigen, version: "2.0.0" };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.LifeBegleiter = api;
 })(typeof window !== "undefined" ? window : globalThis);

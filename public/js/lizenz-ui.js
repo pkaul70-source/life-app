@@ -157,6 +157,7 @@
     const f = $("#lizenzForm"); if (f) f.addEventListener("submit", (e) => { e.preventDefault(); freischalten(); });
     // Tageswechsel: Testphase auch bei lange geöffneter App aktualisieren
     document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") laden(); });
+    document.addEventListener("life:daten", (e) => { if (e.detail.includes("lizenz")) laden(); }); // in einem anderen Fenster freigeschaltet
     return laden();
   }
 

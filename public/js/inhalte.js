@@ -4,7 +4,8 @@
  * Krisentexte stehen NICHT hier, sondern in js/sicherheit-texte.js.
  */
 window.LIFE_INHALTE = {
- /* 62 Motivationsgedanken – Reihenfolge nicht ändern, der Tagesgedanke richtet sich nach der Position */
+ /* 124 Motivationsgedanken. Anzahl nicht ohne Weiteres ändern: gedankeFuerTag() unten wechselt so durch alle Texte,
+    dass sich 124 Tage lang nichts wiederholt (Schrittweite und Anzahl dürfen keinen gemeinsamen Teiler haben). */
  gedanken: [
  "Du musst nicht alles heute schaffen. Es reicht, wenn du heute gut zu dir bist.",
  "Auch ein langsamer Schritt bringt dich weiter als Stillstand aus Angst vor dem Anfang.",
@@ -68,6 +69,69 @@ window.LIFE_INHALTE = {
  'Sei nicht streng mit dir, nur weil du gerade Unterstützung brauchst.',
  'Ein neuer Versuch muss nicht groß sein. Er darf ganz leise beginnen.',
  'Du bist wichtig – nicht wegen dessen, was du leistest, sondern weil du da bist.',
+ /* ab 2.0 */
+ "Der Tag muss nichts Besonderes werden, um ein guter Tag zu sein.",
+ "Irgendwo scheint gerade Sonne auf eine alte Mauer. Ein bisschen davon darf auch zu dir.",
+ "Du darfst dir Zeit lassen wie ein Olivenbaum. Der hat es auch nie eilig.",
+ "Eine Tasse Kaffee in Ruhe ist keine verlorene Zeit.",
+ "Was du heute nicht schaffst, verurteilt dich nicht.",
+ "Schau einen Moment aus dem Fenster. Die Welt wartet gern so lange.",
+ "Es gibt Tage zum Segeln und Tage zum Ankern. Beide gehören zur Reise.",
+ "Du bist nicht zu langsam. Du gehst nur deinen eigenen Weg.",
+ "Ein gutes Gespräch kann einen ganzen Nachmittag wärmen.",
+ "Auch das Meer ist nicht jeden Tag ruhig. Und bleibt doch das Meer.",
+ "Erlaube dir heute eine Sache, die einfach nur schön ist.",
+ "Vielleicht ist heute ein Tag für leise Freude.",
+ "Manche Antworten kommen erst, wenn man aufhört, nach ihnen zu suchen.",
+ "Du darfst Dinge gut finden, die andere nicht einmal bemerken.",
+ "Ein Spaziergang ohne Ziel kommt immer an.",
+ "Was dir wichtig ist, muss niemand sonst verstehen.",
+ "Der Morgen fragt nicht, wie gestern war.",
+ "Es ist schön, dass es dich gibt. Ganz ohne Begründung.",
+ "Lass etwas liegen. Es läuft dir nicht davon.",
+ "Manchmal ist das Beste am Tag ein Augenblick, den niemand fotografiert hat.",
+ "Du darfst deine Meinung über dich selbst ändern – zum Freundlicheren.",
+ "Auch im Schatten einer Zypresse ist es noch Sommer.",
+ "Heute genügt es, einmal bewusst zu lächeln. Oder auch nicht.",
+ "Du hast schon viele schwere Tage hinter dich gebracht. Das zählt.",
+ "Ein offenes Fenster, frische Luft, ein ruhiger Moment. Mehr braucht es manchmal nicht.",
+ "Wer sich ausruht, ist nicht faul, sondern klug.",
+ "Gönn dem Tag eine zweite Chance. Er hat ja noch ein paar Stunden.",
+ "Nicht jede Nachricht braucht sofort eine Antwort.",
+ "Das Leben findet auch zwischen den großen Ereignissen statt. Vor allem dort.",
+ "Du musst dich nicht vergleichen. Es gibt kein Original von dir außer dir.",
+ "Lavendel blüht nicht schneller, wenn man an ihm zieht.",
+ "Heute darf etwas leicht sein.",
+ "Es ist nie zu spät für einen kleinen schönen Moment.",
+ "Sag einmal öfter Nein. Und einmal öfter Ja zu dir.",
+ "Die Sonne geht jeden Abend unter und macht daraus kein Drama. Nur Farben.",
+ "Du darfst Fragen offen lassen.",
+ "Ein Lieblingslied kann ein halbes Zuhause sein.",
+ "Was dir guttut, ist kein Luxus.",
+ "Du brauchst heute keine Glanzleistung. Ein bisschen Leben reicht.",
+ "Vielleicht ist genau jetzt ein guter Moment, die Schultern sinken zu lassen.",
+ "Auch kleine Wellen erreichen das Ufer.",
+ "Freu dich ruhig zu früh. Dann freust du dich zweimal.",
+ "Manches wird schön, weil man sich Zeit dafür nimmt.",
+ "Du hast das Recht auf einen gewöhnlichen Tag.",
+ "Wenn du nicht weißt, wohin: Setz dich erst einmal hin.",
+ "Ein freundliches Wort kostet wenig und bleibt lange.",
+ "Du musst nicht jede Welle nehmen.",
+ "Zwischen zwei Aufgaben ist Platz für einen Atemzug.",
+ "Alte Mauern haben Risse. Genau dort wachsen die Blumen.",
+ "Dein Tag gehört dir, auch wenn viele daran ziehen.",
+ "Etwas nicht zu tun, kann auch eine gute Entscheidung sein.",
+ "Die schönsten Umwege standen auf keinem Plan.",
+ "Heute zählt auch, was niemand sieht: Geduld, Zuhören, Durchhalten.",
+ "Mach es dir ein wenig schöner als nötig.",
+ "Du darfst dich auf etwas freuen, ohne zu wissen, ob es klappt.",
+ "Ein warmes Licht am Abend macht aus jedem Zimmer ein Zuhause.",
+ "Es muss nicht perfekt sein. Es darf dir gehören.",
+ "Lass den Tag ausklingen wie ein Lied: nicht abrupt, sondern langsam leiser.",
+ "Es gibt Menschen, die gern an dich denken, ohne es dir zu sagen.",
+ "Neugier ist ein guter Anfang. Man braucht dafür keinen Mut, nur einen kleinen Blick.",
+ "Du kannst heute etwas säen, das erst später blüht.",
+ "Ein bisschen mehr Leben passt in fast jeden Tag."
 ],
 
  /* 10 Themen mit je 20 Situationen */
@@ -76,5 +140,43 @@ window.LIFE_INHALTE = {
  /* Antworten des Begleiters (früher themenHilfe/nachfragen): seit Phase 5 in js/begleiter-texte.js */
 
  /* Startaufgaben bei „Kleine Schritte“ */
- startSchritte: ['Ein Glas Wasser trinken','Ein Fenster öffnen','Ein paar Minuten frische Luft schnappen','Etwas Kleines essen','Einer vertrauten Person schreiben','Bequem hinsetzen und kurz ausruhen']
+ startSchritte: ['Ein Glas Wasser trinken','Ein Fenster öffnen','Ein paar Minuten frische Luft schnappen','Etwas Kleines essen','Einer vertrauten Person schreiben','Bequem hinsetzen und kurz ausruhen'],
+
+ /* Tägliche Einladung bei „Kleine Schritte“ (seit 2.0): klein, freiwillig, ohne Leistung */
+ schrittEinladungen: [
+ "Den ersten Schluck Kaffee oder Tee bewusst genießen","Kurz ans Fenster treten und in den Himmel schauen","Ein Lied hören, das du lange nicht gehört hast",
+ "Die Schultern einmal sinken lassen","Jemandem ein ehrliches Danke sagen","Eine Kerze oder ein warmes Licht anmachen",
+ "Fünf Minuten draußen gehen, ohne Ziel","Eine Pflanze gießen oder ein Blatt genauer anschauen","Etwas Obst schneiden und in Ruhe essen",
+ "Eine einzige Sache an ihren Platz räumen","Das Handy für zehn Minuten weglegen","Frische Bettwäsche oder ein frisches Kissen aufziehen",
+ "Eine alte Fotografie anschauen","Dir selbst einen freundlichen Satz schreiben","Die Hände warm waschen und eincremen",
+ "Einen Moment die Sonne im Gesicht spüren","Jemandem ein Foto von etwas Schönem schicken","Zwei Seiten in einem Buch lesen",
+ "Etwas kochen, das nach früher schmeckt","Dich einmal ausgiebig strecken","Eine Nachricht heute bewusst nicht beantworten",
+ "Dem Regen oder dem Wind zuhören","Den Abend zehn Minuten früher ruhig werden lassen","Eine Sache aufschreiben, auf die du dich freust"
+ ],
+ /* Rückmeldung, wenn ein kleiner Schritt gegangen ist */
+ schrittRueckmeldungen: [
+ "Schön. Das war für dich.","Ein kleiner Schritt, und er zählt.","Gut gemacht, ganz in deinem Tempo.","Das hast du dir Gutes getan.",
+ "Wie schön, dass du dir das genommen hast.","Das bleibt. Auch in deinem Garten.","Mehr muss es heute gar nicht sein.","Ein bisschen mehr Leben, genau so."
+ ],
+ /* „Die kleinen Dinge“ auf der Startseite. art = feste Kennung (nicht ändern), text erscheint im Wochenrückblick */
+ kleineMomente: [
+ { art: "kaffee", symbol: "tasse", name: "Ein guter Kaffee oder Tee", klein: "Wenn für einen Moment alles stillsteht." },
+ { art: "sonne", symbol: "sonne", name: "Sonnenlicht im Gesicht", klein: "Ein paar warme Sekunden, drinnen oder draußen." },
+ { art: "gespraech", symbol: "gespraech", name: "Ein nettes Gespräch", klein: "Oder nur ein freundliches Wort." },
+ { art: "naehe", symbol: "herz", name: "Ein vertrauter Blick", klein: "Die Nähe eines Menschen oder eines Tieres." },
+ { art: "lied", symbol: "note", name: "Ein Lied, das bewegt", klein: "Eine Erinnerung, ein kleines Gefühl." },
+ { art: "luft", symbol: "blatt", name: "Frische Luft", klein: "Ein kurzer Moment draußen, ganz ohne Ziel." },
+ { art: "abend", symbol: "untergang", name: "Ein schöner Sonnenuntergang", klein: "Oder einfach ein weiter Himmel." },
+ { art: "ruhe", symbol: "wellen", name: "Ein Moment der Ruhe", klein: "Einmal nichts tun, und es ist gut." }
+ ],
+
+ /** Tagesgedanke: hängt nur vom Datum ab. Schrittweite 53 und 124 Texte sind teilerfremd, also wiederholt sich 124 Tage lang nichts. */
+ gedankeFuerTag(d) {
+  const tag = Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000);
+  return this.gedanken[(tag * 53) % this.gedanken.length];
+ },
+ einladungFuerTag(d, weiter) {
+  const tag = Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000);
+  return this.schrittEinladungen[(tag * 7 + (weiter || 0)) % this.schrittEinladungen.length];
+ }
 };
