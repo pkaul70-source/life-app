@@ -5,7 +5,7 @@ Dieser Ordner ist das **Veröffentlichungs-Repository** für LIFE. Er ist genaus
 | Datei | Wofür |
 |---|---|
 | `public/` | Die fertige App, so wie sie online geht. **Nicht von Hand ändern**: Sie wird mit `node bauen.js` aus `../app` erzeugt. |
-| `bauen.js` | Kopiert `../app` nach `public/`, ohne Tests, und bricht ab, wenn etwas Geheimes dabei wäre, Dateien fehlen die Versionen nicht passen, der Begleiter nicht lesbar antwortet oder die Krisenkarte mit 112 nicht erscheint |
+| `bauen.js` | Kopiert `../app` nach `public/`, ohne Tests, und bricht ab, wenn etwas Geheimes dabei wäre, Dateien fehlen, die Versionen nicht passen, der Begleiter nicht lesbar antwortet oder die Krisenkarte mit 112 nicht erscheint |
 | `.github/workflows/pages.yml` | Veröffentlicht `public/` bei jedem Hochladen auf GitHub Pages, mit einer zweiten Sicherheitsprüfung |
 | `.gitignore` | Sperrt geheime Dateien, Schlüssellisten und Tests für Git |
 
