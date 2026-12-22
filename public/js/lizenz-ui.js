@@ -58,6 +58,10 @@
     if (ok) zurFreischaltung();
     return false;
   }
+  function zurLizenz() {
+    root.showPage("profile");
+    const p = $("#lizenzPanel"); if (p) { p.scrollIntoView({ block: "start" }); p.focus({ preventScroll: true }); }
+  }
   function zurFreischaltung() {
     root.showPage("profile");
     const p = $("#lizenzPanel");
@@ -88,7 +92,7 @@
       if (zustand.art === "voll") { $("#lizenzNummer").textContent = zustand.lizenz.lizenznummer; $("#lizenzDatum").textContent = datum(zustand.lizenz.kaufdatum); }
     }
     if (kauf) {
-      const zeigen = zustand.art === "abgelaufen";
+      const zeigen = zustand.art !== "voll"; // auch in der Testphase: Wer früher kaufen möchte, muss nicht warten
       kauf.classList.toggle("hidden", !zeigen);
       if (zeigen) paypalButtonLaden();
     }
@@ -147,6 +151,7 @@
     document.addEventListener("click", (e) => {
       if (e.target.closest("#lizenzBtn")) { e.preventDefault(); freischalten(); }
       else if (e.target.closest("#lizenzEntfernen")) entfernen();
+      else if (e.target.closest("#lizenzPill")) zurLizenz(); // Etikett auf der Startseite führt zu „Deine Lizenz“
       else if (e.target.closest("#lizenzZurFreischaltung")) zurFreischaltung();
     });
     const f = $("#lizenzForm"); if (f) f.addEventListener("submit", (e) => { e.preventDefault(); freischalten(); });

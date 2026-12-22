@@ -55,6 +55,7 @@ window.LifeAppStarten = function () {
     if (id === "steps") renderTasks();
     if (id === "progress") renderProgress();
     root.scrollTo({ top: 0, behavior: wenigBewegung() ? "auto" : "smooth" });
+    document.dispatchEvent(new CustomEvent("life:seite", { detail: id }));
     if (fokus) {
       const h = document.querySelector("#" + id + " h1");
       if (h) { h.setAttribute("tabindex", "-1"); h.focus({ preventScroll: true }); }
@@ -174,6 +175,8 @@ window.LifeAppStarten = function () {
     $("#diaryText").value = "";
     renderEntries();
     root.LifeSicherheitUI.eintrag(v, $("#diaryPanel"));
+    $("#schreibImpuls").classList.add("hidden");
+    gewachsen(v);
   }
   let bearbeitet = null; // {id, text} – Eintrag, der gerade bearbeitet wird (Entwurf bleibt beim Seitenwechsel erhalten)
   function eintragAnsicht(e) {
@@ -190,7 +193,12 @@ window.LifeAppStarten = function () {
   }
   function renderEntries() {
     if (bearbeitet && !entries.some((e) => e.id === bearbeitet.id)) bearbeitet = null;
-    $("#entries").innerHTML = entries.length ? entries.map(eintragAnsicht).join("") : '<p class="muted">Noch keine Einträge.</p>';
+    // Suche: erscheint ab fünf Einträgen; ein Eintrag in Bearbeitung bleibt immer sichtbar
+    $("#sucheBereich").classList.toggle("hidden", entries.length < 5);
+    const wort = entries.length < 5 ? "" : $("#diarySearch").value.trim().toLocaleLowerCase("de");
+    const treffer = wort ? entries.filter((e) => e.text.toLocaleLowerCase("de").includes(wort) || DB.zeitAnzeigen(e.created).includes(wort) || (bearbeitet && bearbeitet.id === e.id)) : entries;
+    $("#sucheStatus").textContent = wort ? (treffer.length === 1 ? "1 Eintrag gefunden" : treffer.length + " Einträge gefunden") : "";
+    $("#entries").innerHTML = treffer.length ? treffer.map(eintragAnsicht).join("") : wort ? "" : '<p class="muted">Noch keine Einträge.</p>';
     const feld = $("#editEntryText");
     if (feld) feld.addEventListener("input", () => { if (bearbeitet) bearbeitet.text = feld.value; });
   }
@@ -325,7 +333,8 @@ window.LifeAppStarten = function () {
     lang: { ein: 4, aus: 6, name: "Länger ausatmen" }
   };
   const ATEM_DAUER_MS = 2 * 60 * 1000; // endet von selbst nach etwa zwei Minuten
-  const wenigBewegung = () => root.matchMedia && root.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const wenigBewegung = () => root.LifeErlebnis ? root.LifeErlebnis.ruhig() : !!(root.matchMedia && root.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const gewachsen = (text) => { if (root.LifeErlebnis) root.LifeErlebnis.gewachsen(text); };
   let atemArt = "ruhig", breathing = false, breathTimer = null, atemEnde = 0;
   function setBreathType(art) {
     if (!ATEM[art]) return;
@@ -412,8 +421,9 @@ window.LifeAppStarten = function () {
     return "KW " + Number(w.slice(6)) + " · " + kurz(s.von) + " – " + DB.tagAnzeigen(s.bis);
   }
   function renderProgress() {
-    $("#moodHistory").innerHTML = moods.length
-      ? moods.slice().sort((a, b) => b.day.localeCompare(a.day)).map((m) => `<div class="entry">${escapeHtml(DB.tagAnzeigen(m.day))} – ${escapeHtml(m.mood)}</div>`).join("")
+    const befinden = moods.slice().sort((a, b) => b.day.localeCompare(a.day)).map((m) => `<div class="entry">${escapeHtml(DB.tagAnzeigen(m.day))} – ${escapeHtml(m.mood)}</div>`);
+    $("#moodHistory").innerHTML = befinden.length
+      ? befinden.slice(0, 7).join("") + (befinden.length > 7 ? `<details><summary>Frühere Tage (${befinden.length - 7})</summary>${befinden.slice(7).join("")}</details>` : "")
       : "Noch keine Rückmeldungen gespeichert.";
     $("#entryCount").textContent = entries.length + " Einträge";
     const ab = DB.tageZurueck(6), heute = DB.tag();
@@ -452,7 +462,9 @@ window.LifeAppStarten = function () {
     $("#reflectionHistory").innerHTML = reflections.length
       ? reflections.slice().sort((a, b) => (b.day + (b.created || "")).localeCompare(a.day + (a.created || ""))).map((r) => `<div class="entry"><b>${escapeHtml(DB.tagAnzeigen(r.day))}${uhrzeit(r)}</b>${r.good ? `<p><b>Ein guter Moment:</b> ${escapeHtml(r.good)}</p>` : ""}${r.hard ? `<p><b>Schwierig war:</b> ${escapeHtml(r.hard)}</p>` : ""}${r.need ? `<p><b>Gutgetan hätte:</b> ${escapeHtml(r.need)}</p>` : ""}<button class="ghost" data-action="deleteReflection" data-id="${escapeHtml(r.id)}">Rückblick löschen</button></div>`).join("")
       : "Noch keine Rückblicke gespeichert.";
+    gartenZeigen();
   }
+  function gartenZeigen() { if (root.LifeGarten && root.LIFE) root.LifeGarten.zeigen(root.LIFE.zustand()); }
   function uhrzeit(r) {
     if (!r.created || reflections.filter((x) => x.day === r.day).length < 2) return "";
     const d = new Date(r.created);
@@ -501,6 +513,7 @@ window.LifeAppStarten = function () {
     $("#reflectionGood").value = ""; $("#reflectionHard").value = ""; $("#reflectionNeed").value = "";
     $("#reflectionStatus").textContent = "Dein Rückblick ist gespeichert. Danke, dass du dir diesen Moment genommen hast.";
     root.LifeSicherheitUI.eintrag([good, hard, need].join(" | "), $("#reflectionPanel"));
+    gewachsen([good, hard, need].join(" | "));
   }
   async function deleteReflection(id) {
     if (!(await fragen("Diesen Tagesrückblick wirklich löschen?"))) return;
@@ -571,6 +584,7 @@ window.LifeAppStarten = function () {
     setBreathType("ruhig");
     enterSendet("#chatInput", sendChat);
     enterSendet("#newTask", addTask);
+    $("#diarySearch").addEventListener("input", renderEntries);
     const heute = moods.find((x) => x.day === DB.tag());
     if (heute) setMood(heute.mood);
     renderTasks();

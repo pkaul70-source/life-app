@@ -1,0 +1,199 @@
+/* LIFE – Dein Begleiter · Landschaft, Ruheraum, Garten, Nachtmodus (Kaul Digital, ab 1.1.0)
+ * Wird nach app.css geladen. app.css selbst bleibt unverändert. */
+
+/* ===== Startseite: lebendige Landschaft ===== */
+.kopf{position:relative;isolation:isolate;overflow:hidden;border-radius:26px;min-height:330px;display:flex;flex-direction:column;justify-content:flex-end;margin-bottom:20px;color:#fff;background:linear-gradient(180deg,#3f6f93,#a9c4c4 60%,#2d6478 61%,#1f4d60);box-shadow:0 18px 45px #30383229}
+.kopf-bild{position:absolute;inset:0;width:100%;height:100%;z-index:-2;display:block}
+.kopf:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#0e1a1fdb 0%,#0e1a1fc2 42%,#0e1a1f99 60%,transparent 90%)}
+.kopf-text{padding:30px 0 28px 32px;max-width:min(58%,560px);text-shadow:0 1px 8px #0007}
+.kopf .eyebrow{color:#f5ead7}
+.kopf .h1{font-family:Georgia,serif;font-weight:500;letter-spacing:-.5px;color:#fff}
+.kopf .sub{color:#fff;margin-bottom:18px}
+.kopf .pill{position:absolute;top:10px;left:32px;min-height:44px;padding:0 16px;border-radius:22px;background:#0e1a1fb3;color:#fff;text-shadow:none}
+.kopf-knopf{background:#ffffff;color:#2f4236;text-shadow:none}
+.kopf-knopf:hover{background:#eef3ea}
+@media(max-width:760px){.kopf{min-height:400px;border-radius:22px;margin-top:-6px}.kopf-text{padding:22px 20px;max-width:none}.kopf .pill{left:20px;top:10px}
+ .kopf:after{background:linear-gradient(0deg,#0e1a1fe0 0%,#0e1a1fc2 48%,#0e1a1fa3 68%,transparent 96%)}}
+
+/* ===== Ein guter Moment von dir ===== */
+.erinnerung{border-left:5px solid #d9a94c}
+.erinnerung blockquote{margin:8px 0 6px;font-family:Georgia,serif;font-size:clamp(19px,2.6vw,24px);line-height:1.45;overflow-wrap:anywhere}
+
+/* ===== Sanfte Übergänge ===== */
+@keyframes sanft-auf{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.page:not(.hidden){animation:sanft-auf .45s cubic-bezier(.2,.7,.2,1)}
+.bubble,.bubble-actions{animation:sanft-auf .4s cubic-bezier(.2,.7,.2,1)}
+.bubble.bot{transform-origin:0 100%}
+@supports (animation-timeline:view()){
+ @media (prefers-reduced-motion:no-preference){html:not(.ruhig) .page>.panel,html:not(.ruhig) .photo-strip,html:not(.ruhig) .mediterranean-hero,html:not(.ruhig) .tiles{animation:sanft-auf linear both;animation-timeline:view();animation-range:entry 0% entry 45%}}
+}
+button,.tile,.herz-karte,.photo-card,.little-moment{transition:background-color .2s,color .2s,border-color .2s,box-shadow .25s,transform .25s cubic-bezier(.2,.7,.2,1)}
+.herz-karte:hover,.tile:hover,.photo-card:hover{transform:translateY(-3px);box-shadow:0 16px 34px #30383221}
+.herz-karte:active,.tile:active,button:active{transform:scale(.98)}
+.herz-symbol,.mood span{transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
+.herz-karte:hover .herz-symbol,.mood:hover span{transform:scale(1.14)}
+@keyframes auswahl{40%{transform:scale(1.28)}}
+.mood.selected span{animation:auswahl .5s ease}
+.photo-card img,.mediterranean-hero img{transition:transform 6s ease-out}
+.photo-card:hover img,.mediterranean-hero:hover img{transform:scale(1.06)}
+
+/* ===== Atemkreis mit Ringen ===== */
+.breath{position:relative;isolation:isolate;margin:52px auto;background:radial-gradient(circle at 35% 30%,#eef5ea,#cfe0c8 70%,#bcd2b4)}
+.breath:before,.breath:after{content:"";position:absolute;inset:0;z-index:-1;border-radius:50%;background:#a9c4a03d;transition:transform inherit;transition-property:transform;transition-duration:inherit;transition-timing-function:ease-in-out}
+.breath.go:before{transform:scale(1.22)}.breath.go:after{transform:scale(1.44)}
+
+/* ===== Klänge ===== */
+.klang-mischer{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 26px;margin:12px 0}
+.klang-zeile{display:grid;grid-template-columns:minmax(118px,40%) 1fr;align-items:center;gap:10px;min-height:44px}
+.klang-zeile label{font-weight:600;font-size:14.5px}
+.klang-regler{width:100%;min-width:0;height:44px;margin:0;accent-color:var(--deep);cursor:pointer;background:transparent}
+.klang-regler:focus-visible{outline:3px solid #b2c5a9;outline-offset:-4px;border-radius:12px}
+.klang-zeit{width:auto;min-width:150px;padding:9px 12px}
+.klang-fuss label{display:block;font-size:13px;font-weight:600;margin-bottom:4px}
+.klang-anzeige{position:fixed;right:18px;bottom:20px;z-index:44;display:flex;align-items:center;gap:10px;background:var(--flaeche,#fff);color:var(--ink);border:1px solid var(--line);border-radius:99px;padding:5px 6px 5px 16px;box-shadow:0 10px 30px #30383230;font-size:14px;font-weight:600}
+.klang-wellen{display:flex;gap:3px;align-items:center;height:18px}
+.klang-wellen i{width:3px;height:100%;border-radius:3px;background:var(--deep);transform:scaleY(.3);animation:wellen 1.6s ease-in-out infinite}
+.klang-wellen i:nth-child(2){animation-delay:-.5s}.klang-wellen i:nth-child(3){animation-delay:-1s}
+@keyframes wellen{50%{transform:scaleY(1)}}
+@media(max-width:760px){.klang-mischer{grid-template-columns:1fr}.klang-anzeige{right:10px;bottom:calc(78px + env(safe-area-inset-bottom))}}
+
+/* ===== Ruheraum ===== */
+.ruhe-einladung{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;color:#fff;border:0;background:linear-gradient(120deg,#22344f,#3a566b 45%,#6b5058 80%,#8a5a45)}
+.ruhe-einladung h2{margin:0 0 6px;font-family:Georgia,serif;font-weight:500;font-size:26px}
+.ruhe-einladung p{margin:0;max-width:520px;color:#fff}
+dialog.ruheraum{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;overflow:hidden;color:#fff;background:linear-gradient(180deg,#22344f,#7a6a78 54%,#1f3d52 55%,#122636)}
+dialog.ruheraum[data-ort=morgen]{background:linear-gradient(180deg,#6f93b8,#ffd2a3 54%,#3d6f86 55%,#2a5468)}
+dialog.ruheraum[data-ort=sommer]{background:linear-gradient(180deg,#4a93c8,#d3e9ee 54%,#23788f 55%,#17586a)}
+dialog.ruheraum[data-ort=nacht]{background:linear-gradient(180deg,#070d1c,#1a2740 54%,#081120 55%,#050a14)}
+dialog.ruheraum[open]{animation:ruhe-auf .9s ease}
+@keyframes ruhe-auf{from{opacity:0}}
+dialog.ruheraum::backdrop{background:#070d1c}
+body.ruheraum-offen{overflow:hidden}
+.ruhe-bild{position:absolute;inset:0;width:100%;height:100%;display:block}
+.ruhe-knopf{background:#0e1a1fb8;color:#fff;border:1px solid #ffffff4d;border-radius:99px;padding:9px 18px;font-weight:600;white-space:nowrap}
+.ruhe-knopf:hover{background:#0e1a1fe6}
+.ruhe-knopf[aria-pressed=true]{background:#fff;color:#22332c;border-color:#fff}
+.ruhe-kopf{position:absolute;top:calc(16px + env(safe-area-inset-top));right:16px;left:16px;display:flex;gap:10px;justify-content:flex-end;z-index:2}
+.ruhe-leiste{position:absolute;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:2;width:min(760px,calc(100vw - 28px));max-height:62vh;overflow:auto;background:#0e1a1fb8;border:1px solid #ffffff2e;border-radius:24px;padding:16px 18px 8px;transition:opacity .8s,visibility .8s;backdrop-filter:blur(14px)}
+.nur-bild .ruhe-leiste{opacity:0;pointer-events:none}
+.nur-bild .ruhe-leiste:focus-within:has(:focus-visible){opacity:1}
+.ruhe-orte{display:flex;gap:8px;overflow-x:auto;padding:3px 3px 10px;scrollbar-width:thin}
+.ruhe-orte .ruhe-knopf{flex:0 0 auto}
+.ruhe-reihe{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:flex-end;margin-top:4px}
+.ruhe-reihe label{display:block;font-size:13px;margin-bottom:4px}
+.ruhe-reihe .field{background:#fff;color:#22332c}
+.ruhe-misch summary{color:#fff}
+.ruhe-misch .klang-regler{accent-color:#cfe0c8}
+.ruheraum :focus-visible{outline:3px solid #ffe3a6;outline-offset:2px}
+.ruhe-atem{position:absolute;left:50%;top:40%;width:150px;height:150px;margin:-75px;z-index:1;display:grid;place-items:center;--atem:4s}
+.ruhe-atem i{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 38% 32%,#ffffff8c,#ffffff24 62%,#ffffff12);border:1px solid #ffffff52;transition:transform var(--atem) ease-in-out,opacity var(--atem) ease-in-out;transform:scale(.72);opacity:.75}
+.ruhe-atem.ein i:nth-child(1){transform:scale(1.9);opacity:.38}
+.ruhe-atem.ein i:nth-child(2){transform:scale(1.5);opacity:.6}
+.ruhe-atem.ein i:nth-child(3){transform:scale(1.14);opacity:.95}
+.ruhe-atem span{position:relative;font-size:20px;font-weight:650;text-shadow:0 1px 10px #000a,0 0 3px #0008}
+@media(min-width:601px){.ruhe-orte{flex-wrap:wrap;overflow:visible}}
+@media(max-width:600px){.ruhe-leiste{padding:12px 12px 4px}.ruhe-reihe>*{flex:1 1 44%}.ruhe-reihe .field{width:100%;min-width:0}.ruhe-atem{top:36%}}
+
+/* ===== Loslassen ===== */
+.teilchen{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:80}
+#loslassenText{min-height:92px}
+.schreib-impuls{font-family:Georgia,serif;font-size:19px;line-height:1.45;margin:6px 0 12px;color:var(--deep);animation:sanft-auf .4s}
+.such-feld{margin:0 0 12px}
+
+/* ===== Garten ===== */
+.garten-kopf{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.garten-blaettern{display:flex;align-items:center;gap:6px}
+.garten-blaettern b{min-width:132px;text-align:center}
+.garten-blaettern button{min-width:44px;padding:8px}
+button:disabled{opacity:.45;cursor:default}
+.garten-rahmen{margin:14px 0 10px;border-radius:18px;overflow:hidden;background:#cfdcc4;min-height:120px}
+.garten-bild{display:block;width:100%;height:auto}
+.garten-pflanze{cursor:pointer}
+.garten-wachsen{animation:garten-wachsen 1.3s cubic-bezier(.2,1.25,.4,1) both;transform-origin:0 0}
+@keyframes garten-wachsen{from{transform:scale(0)}}
+.garten-wiegen{animation:garten-wiegen 7s ease-in-out infinite;transform-origin:0 0}
+@keyframes garten-wiegen{0%,100%{transform:rotate(-1.8deg)}50%{transform:rotate(2.2deg)}}
+.garten-flug{animation:garten-flug 11s ease-in-out infinite}
+@keyframes garten-flug{0%,100%{transform:translate(0,0)}25%{transform:translate(26px,-16px) rotate(8deg)}50%{transform:translate(48px,6px)}75%{transform:translate(16px,14px) rotate(-8deg)}}
+.garten-fluegel{animation:garten-fluegel .55s ease-in-out infinite alternate}
+@keyframes garten-fluegel{to{transform:scaleX(.35)}}
+.garten-text{min-height:1.5em;margin:6px 0 0;overflow-wrap:anywhere}
+
+/* ===== Jahr in Farben ===== */
+:root{--j0:#e39a00;--j1:#1a9a6c;--j2:#3f86e0;--j3:#4a3aa7;--jleer:#eeebe3}
+.jahr-bild{display:grid;gap:3px;margin:14px 0 8px}
+.jahr-quer{grid-template-columns:34px repeat(31,minmax(0,1fr))}
+.jahr-hoch{grid-template-columns:22px repeat(12,minmax(0,1fr))}
+.jahr-monat,.jahr-zahl{font-size:11.5px;color:var(--muted);line-height:1;align-self:center;white-space:nowrap}
+.jahr-quer .jahr-zahl,.jahr-hoch .jahr-monat{justify-self:center;padding-bottom:3px}
+.jahr-tag{aspect-ratio:1;border-radius:4px;background:var(--jleer);transform:scale(.62)}
+.jahr-hoch .jahr-tag{aspect-ratio:auto;height:15px;width:15px;justify-self:center}
+.jahr-0,.jahr-1,.jahr-2,.jahr-3{transform:none;cursor:pointer}
+/* Zusätzlich zur Farbe auch an der Form erkennbar */
+.jahr-0{background:var(--j0);border-radius:50%}
+.jahr-1{background:var(--j1);border-radius:4px}
+.jahr-2{background:var(--j2);border-radius:50% 50% 3px 3px}
+.jahr-3{background:var(--j3);border-radius:3px 60% 3px 60%}
+.jahr-heute{outline:2px solid var(--ink);outline-offset:1px}
+.jahr-legende{display:flex;flex-wrap:wrap;gap:6px 18px;list-style:none;padding:0;margin:8px 0 0;font-size:13.5px}
+.jahr-legende li{display:flex;align-items:center;gap:7px}
+.jahr-legende i{width:14px;height:14px;display:block;cursor:default}
+
+/* ===== Nachtmodus ===== */
+html[data-thema=dunkel]{color-scheme:dark;--cream:#171d1a;--beige:#2c332d;--sage:#8ea388;--deep:#b3cbab;--brown:#c9b79c;--ink:#e8ebe4;--muted:#a9b3a6;--white:#232b27;--line:#39443d;--flaeche:#232b27;--shadow:0 12px 35px #0000004d;--j0:#c98500;--j1:#1fa878;--j2:#5aa2f0;--j3:#8450d8;--jleer:#313b35}
+html[data-thema=dunkel] :is(.side,.panel,.tile,.photo-card,.field,.herz-karte,.bottom-nav,.life-dialog,.update-hinweis),html[data-thema=dunkel] dialog.life-dialog,html[data-thema=dunkel] ul.mood-week li{background:#232b27;color:var(--ink);border-color:var(--line)}
+html[data-thema=dunkel] button{background:#4f6a53;color:#fff}
+html[data-thema=dunkel] button.danger{background:#8c5148}
+html[data-thema=dunkel] button.secondary{background:#34423a;color:#d3e2cd}
+html[data-thema=dunkel] button.ghost{background:transparent;color:var(--deep);border-color:#4a574e}
+html[data-thema=dunkel] :is(.nav,.bottom-nav) button{background:transparent;color:#c5cec1}
+html[data-thema=dunkel] :is(.nav button.active,.nav button:hover,.bottom-nav button.active,.bottom-nav button[aria-expanded=true]){background:#34423a;color:#dcead6}
+html[data-thema=dunkel] .mood{background:#2a332e;color:var(--ink);border-color:var(--line)}
+html[data-thema=dunkel] :is(.mood.selected,.breath-types button[aria-pressed=true]){background:#3b4b40;color:#fff;border-color:var(--sage)}
+html[data-thema=dunkel] :is(.herz-karte,.tile){background:#232b27;color:var(--ink)}
+html[data-thema=dunkel] :is(.herz-karte,.tile):hover{background:#2a332e}
+html[data-thema=dunkel] .herz-karte b{color:var(--ink)}
+html[data-thema=dunkel] .chat{background:#1b221e}
+html[data-thema=dunkel] .bubble.bot{background:#2e3b33;color:var(--ink)}
+html[data-thema=dunkel] .bubble.user{background:#463d31;color:#f3ece1}
+html[data-thema=dunkel] .pill{background:#38342c;color:#e2d6c2}
+html[data-thema=dunkel] :is(.notice,.safety-notice,#moodSafety,.bubble.safety-card){background:#312c24;color:#efe7da;border-color:#5b5040}
+html[data-thema=dunkel] .safety-detail{border-color:#5b5040}
+html[data-thema=dunkel] .safety-hint{color:#d3c6b2}
+html[data-thema=dunkel] .safety-weblink{color:var(--deep)}
+html[data-thema=dunkel] :is(button.call-urgent){background:#9a5449;color:#fff}
+html[data-thema=dunkel] button.call-calm{background:#596b59;color:#fff}
+html[data-thema=dunkel] .daily-thought{background:linear-gradient(135deg,#25302a,#2c2f27);border-color:var(--line)}
+html[data-thema=dunkel] .daily-thought blockquote{color:#e4ebdf}
+html[data-thema=dunkel] .daily-thought:after{color:#b3cbab1f}
+html[data-thema=dunkel] :is(.small-things,.section-photo,.weekly-summary,.weekly-saved .entry){background:#272d28;color:var(--ink);border-color:var(--line)}
+html[data-thema=dunkel] .weekly-summary .week-line{border-color:var(--line)}
+html[data-thema=dunkel] :is(.small-things h2,.little-moment b){color:#dde6d8}
+html[data-thema=dunkel] .little-moment{background:#2e362f;border-color:var(--line)}
+html[data-thema=dunkel] .small-things-note{color:#c3d0bd;border-color:var(--line)}
+html[data-thema=dunkel] :is(.priv-line b.warn){color:#e6a598}
+html[data-thema=dunkel] .danger-zone{border-color:#6d4a44}
+html[data-thema=dunkel] label.file-btn{background:#4f6a53;color:#fff}
+html[data-thema=dunkel] .btn-link{background:#756b5d;color:#fff}
+html[data-thema=dunkel] .toast{background:#e8ebe4;color:#1b221e}
+html[data-thema=dunkel] .skip-link{background:#e8ebe4;color:#1b221e}
+html[data-thema=dunkel] .field::placeholder{color:#98a295}
+html[data-thema=dunkel] .breath{background:radial-gradient(circle at 35% 30%,#56705a,#3f5545 75%);color:#fff}
+html[data-thema=dunkel] .kopf-knopf{background:#e8ebe4;color:#22332c}
+html[data-thema=dunkel] .ruhe-knopf{background:#0e1a1fb8;color:#fff;border-color:#ffffff4d}
+html[data-thema=dunkel] .ruhe-knopf[aria-pressed=true]{background:#e8ebe4;color:#22332c}
+html[data-thema=dunkel] .ruhe-einladung{background:linear-gradient(120deg,#1a2740,#2f475a 45%,#5f4c52 80%,#8a6350);color:#fff}
+html[data-thema=dunkel] .ruhe-reihe .field{background:#232b27;color:#fff}
+html[data-thema=dunkel] .kopf .eyebrow{color:#f5ead7}
+html[data-thema=dunkel] .kopf .pill{background:#0e1a1fb3;color:#fff}
+html[data-thema=dunkel] :is(.photo-card img,.section-photo img,.mediterranean-hero img){filter:brightness(.82)}
+html[data-thema=dunkel] body.menue-offen .side .nav{background:#232b27}
+
+/* ===== Ruhige Darstellung (Schalter im Profil) ===== */
+html.ruhig *,html.ruhig *:before,html.ruhig *:after{transition-duration:.01ms!important;animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;scroll-behavior:auto!important}
+html.ruhig .breath.go,html.ruhig .breath.go:before,html.ruhig .breath.go:after{transform:none}
+html.ruhig .breath.go{background:#c9dbc3}
+html.ruhig .ruhe-atem i,html.ruhig .ruhe-atem.ein i{transform:none}
+html.ruhig .ruhe-atem:not(.ein) i{opacity:.3}
+@media (prefers-reduced-motion:reduce){.breath.go:before,.breath.go:after,.ruhe-atem.ein i{transform:none}}
+@media (forced-colors:active){.jahr-tag{forced-color-adjust:none}}

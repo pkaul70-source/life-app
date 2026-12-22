@@ -89,10 +89,14 @@
     ["pointerdown", "keydown", "wheel", "touchstart"].forEach((t) => document.addEventListener(t, aktiv, { passive: true }));
     document.addEventListener("visibilitychange", () => {
       if (document.hidden) { verstecktSeit = Date.now(); return; }
-      if (minuten() && verstecktSeit && Date.now() - verstecktSeit > minuten() * 60000) jetztSperren();
+      if (minuten() && verstecktSeit && Date.now() - verstecktSeit > minuten() * 60000) faellig();
       verstecktSeit = 0; aktiv();
     });
-    setInterval(() => { if (minuten() && Date.now() - letzteAktivitaet > minuten() * 60000) jetztSperren(); }, 20000);
+    setInterval(() => { if (minuten() && Date.now() - letzteAktivitaet > minuten() * 60000) faellig(); }, 20000);
+    // Im Ruheraum sind keine persönlichen Daten zu sehen: Klänge laufen weiter, gesperrt wird beim Schließen.
+    let sperreFaellig = false;
+    function faellig() { if (root.LifeRuheraum && root.LifeRuheraum.offen()) { sperreFaellig = true; return; } jetztSperren(); }
+    document.addEventListener("life:ruheraum-zu", () => { if (sperreFaellig) jetztSperren(); });
   }
   async function jetztSperren() {
     await S().sperren();
@@ -261,6 +265,8 @@
   function appStarten() {
     try {
       root.LifeAppStarten();
+      // Landschaft, Klänge und Garten sind Zugabe: Ein Fehler dort darf LIFE nie aufhalten.
+      try { root.LifeErlebnis.start(); } catch (e) { console.error("LIFE: Erlebnis-Funktionen", e); }
       if (root.LifeLizenzUI) root.LifeLizenzUI.start().catch((e) => console.error("LIFE: Lizenzprüfung", e));
     } catch (e) {
       console.error("LIFE: Start fehlgeschlagen", e);
@@ -288,6 +294,7 @@
       console.error("LIFE: Speicher konnte nicht geöffnet werden", e);
       ergebnis = { status: "fehler" };
     }
+    if (root.LifeErlebnis) root.LifeErlebnis.darstellung(); // gewählte Darstellung auch im Sperrbildschirm
     if (ergebnis.status === "gesperrt") {
       document.body.classList.remove("startet");
       sperrbildschirmZeigen();
