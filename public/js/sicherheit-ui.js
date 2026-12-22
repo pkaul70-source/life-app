@@ -17,8 +17,16 @@
   const telLink = (tel, text, klasse) => el("a", { href: "tel:" + tel, class: "btn-call " + (klasse || ""), text });
   const webLink = (url, text) => el("a", { href: url, target: "_blank", rel: "noopener noreferrer", class: "safety-weblink", text: text + " ↗" });
 
+  /** Zeigt eine Antwort des Begleiters an. Format: { text, angebot?: {seite, text} } (siehe begleiter.js). */
   function nachricht(text, normaleAntwort) {
-    root.addBubble(normaleAntwort(text), "bot");
+    const antwort = normaleAntwort(text);
+    root.addBubble(antwort.text, "bot");
+    if (antwort.angebot) {
+      const chat = document.getElementById("chat");
+      chat.appendChild(el("div", { class: "bubble-actions" },
+        el("button", { class: "ghost", "data-action": "showPage", "data-page": antwort.angebot.seite, text: antwort.angebot.text })));
+      chat.scrollTop = chat.scrollHeight;
+    }
   }
   function zuruecksetzen() {}
   function befinden() {}
