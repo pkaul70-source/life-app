@@ -22,7 +22,7 @@ window.LifeAppStarten = function () {
   const DB = root.LifeSpeicher;
   // Daten aus dem Prototyp 1.0 in das neue Format übernehmen (nur beim ersten Start)
   const UEBERNAHME = DB.migrieren();
-  const fragen = (text) => root.LifeDialog.bestaetigen(text);
+  const fragen = (text, optionen) => root.LifeDialog.bestaetigen(text, optionen);
   const meldung = (text) => root.LifeDialog.meldung(text);
 
   function escapeHtml(s) {
@@ -43,8 +43,36 @@ window.LifeAppStarten = function () {
   /* ================= Navigation ================= */
   /** Seite anzeigen. fokus=true (bei Bedienung durch die Person): Fokus auf die Überschrift, damit
    *  Bildschirmleser den Seitenwechsel ansagen und die Tastatur oben weitermacht. */
+  // Zurück-Knopf (seit 2.0.1): Jeder Seitenwechsel wird im Browserverlauf vermerkt. Vorher kannte der Browser nur „LIFE“ als
+  // Ganzes, und „Zurück“ verließ die App. Auf der Startseite verlässt „Zurück“ LIFE weiterhin, niemand wird festgehalten.
+  let aktuelleSeite = "home", ausVerlauf = false;
+  const scrollStand = {};
+  function verlaufEinrichten() {
+    if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+    history.replaceState({ life: aktuelleSeite }, "");
+    root.addEventListener("popstate", (e) => {
+      const ziel = e.state && e.state.life;
+      // Sprungmarke auf derselben Seite („Zum Inhalt springen“): kein Seitenwechsel
+      if (!ziel) { history.replaceState({ life: aktuelleSeite }, ""); return; }
+      // Ist etwas geöffnet, schließt „Zurück“ zuerst das. Die Seite dahinter bleibt.
+      if (offenesSchliessen()) { history.pushState({ life: aktuelleSeite }, ""); return; }
+      ausVerlauf = true;
+      try { showPage(ziel, true); } finally { ausVerlauf = false; }
+    });
+  }
+  function offenesSchliessen() {
+    const d = [...document.querySelectorAll("dialog[open]")].pop();
+    if (d) { d.dispatchEvent(new Event("cancel", { cancelable: true })); if (d.open) d.close(); return true; } // wie die Escape-Taste
+    if (menueOffen()) { menueSchliessen(true); return true; }
+    return false;
+  }
   function showPage(id, fokus) {
     if (!document.getElementById(id)) return;
+    if (id !== aktuelleSeite) {
+      scrollStand[aktuelleSeite] = root.scrollY;
+      aktuelleSeite = id;
+      if (!ausVerlauf) history.pushState({ life: id }, "");
+    }
     menueSchliessen(false);
     if (id !== "calm") uebungBeenden(); // Übungen laufen nicht unbemerkt im Hintergrund weiter
     tagesWechselPruefen();
@@ -58,7 +86,8 @@ window.LifeAppStarten = function () {
     if (id === "diary") renderEntries();
     if (id === "steps") { renderTasks(); einladungZeigen(); }
     if (id === "progress") renderProgress();
-    root.scrollTo({ top: 0, behavior: wenigBewegung() ? "auto" : "smooth" });
+    if (ausVerlauf) root.scrollTo({ top: scrollStand[id] || 0, behavior: "auto" });
+    else root.scrollTo({ top: 0, behavior: wenigBewegung() ? "auto" : "smooth" });
     document.dispatchEvent(new CustomEvent("life:seite", { detail: id }));
     if (fokus) {
       const h = document.querySelector("#" + id + " h1");
@@ -198,32 +227,73 @@ window.LifeAppStarten = function () {
     clearTimeout(entwurfZeit); entwurfZeit = 0;
     const e = {};
     for (const [k, f] of Object.entries(ENTWURF_FELDER)) if ($(f).value.trim()) e[k] = $(f).value;
+    if (bearbeitungGeaendert()) e.edit = { id: bearbeitet.id, text: bearbeitet.text };
     if (JSON.stringify(e) === JSON.stringify(DB.lesen("entwurf", {}))) return;
     if (Object.keys(e).length) DB.schreiben("entwurf", e); else DB.entfernen("entwurf");
   }
+  const entwurfSpaeter = () => { clearTimeout(entwurfZeit); entwurfZeit = setTimeout(entwurfSichern, 700); };
   function entwuerfeEinrichten() {
     const e = DB.lesen("entwurf", {});
+    // Angefangene Änderung an einem gespeicherten Eintrag wieder öffnen
+    const eintrag = e.edit && entries.find((x) => x.id === e.edit.id);
+    if (eintrag && e.edit.text !== eintrag.text) bearbeitet = { id: e.edit.id, text: e.edit.text };
     for (const [k, f] of Object.entries(ENTWURF_FELDER)) {
       const feld = $(f);
       if (e[k] && !feld.value) feld.value = e[k];
-      feld.addEventListener("input", () => { clearTimeout(entwurfZeit); entwurfZeit = setTimeout(entwurfSichern, 700); });
+      feld.addEventListener("input", entwurfSpaeter);
     }
     if (e.hard || e.need) $("#reflectionMehr").open = true;
     if (e.diary) $("#diaryStatus").textContent = "Dein angefangener Text ist noch da.";
+    if (bearbeitet) $("#diaryStatus").textContent = (e.diary ? "Dein angefangener Text ist noch da, ebenso deine" : "Deine") + " angefangene Änderung an einem Eintrag unten.";
     if (e.good || e.hard || e.need) $("#reflectionStatus").textContent = "Dein angefangener Rückblick ist noch da.";
     if (e.weekly) $("#weeklyStatus").textContent = "Dein angefangener Gedanke ist noch da.";
     root.addEventListener("pagehide", () => { if (entwurfZeit) entwurfSichern(); });
   }
 
+  /* ================= Speichern gestört (seit 2.0.1) ================= */
+  const NICHT_GESPEICHERT = "Noch nicht gespeichert. Dein Text steht weiter hier im Feld. Bitte versuch es gleich noch einmal oder kopiere ihn dir.";
+  /** Schreibt einen Bereich und wartet, bis er wirklich auf dem Gerät liegt. */
+  async function sicherSchreiben(bereich, wert) { return DB.schreiben(bereich, wert) && DB.gespeichert(bereich); }
+  /** Bleibt stehen, solange etwas nicht gespeichert ist. Eine kurze Meldung wäre zu leicht zu übersehen. */
+  document.addEventListener("life:speicher", (e) => {
+    let leiste = $("#speicherWarnung");
+    if (!e.detail.length) { if (leiste) { leiste.remove(); meldung("LIFE speichert wieder. Alles ist gesichert."); } return; }
+    if (leiste) return;
+    leiste = document.createElement("div");
+    leiste.id = "speicherWarnung"; leiste.className = "speicher-warnung"; leiste.setAttribute("role", "alert");
+    leiste.innerHTML = "<p><b>LIFE kann gerade nicht speichern.</b> Bitte schließ LIFE noch nicht. Oft ist der Speicher des Geräts voll.</p>"
+      + '<div class="row"><button data-action="speichernNachholen">Noch einmal versuchen</button><button class="ghost" data-action="showPage" data-page="privacy">Sicherung erstellen</button></div>';
+    document.body.appendChild(leiste);
+  });
+  async function speichernNachholen(b) {
+    b.disabled = true;
+    const ok = await DB.nachholen();
+    b.disabled = false;
+    if (!ok) meldung("Es klappt noch nicht. Vielleicht hilft es, etwas Speicherplatz frei zu machen.");
+  }
+
   /* ================= Tagebuch ================= */
   let entries = DB.lesen("entries", []);
-  function saveEntry() {
+  let speichertGerade = false; // ein Doppelklick legt keinen zweiten Eintrag an
+  async function saveEntry() {
     const v = $("#diaryText").value.trim();
-    if (!v) return;
+    if (!v || speichertGerade) return;
     if (!lizenzErlaubt("tagebuchNeu")) return; // Text bleibt im Feld stehen
-    entries.unshift({ id: DB.neueId(), created: new Date().toISOString(), text: v });
-    DB.schreiben("entries", entries);
-    $("#diaryText").value = ""; $("#diaryStatus").textContent = "Bleibt nur auf diesem Gerät.";
+    speichertGerade = true;
+    const neu = { id: DB.neueId(), created: new Date().toISOString(), text: v };
+    entries.unshift(neu);
+    const ok = await sicherSchreiben("entries", entries);
+    speichertGerade = false;
+    if (!ok) {
+      // Nichts vortäuschen: Der Eintrag verschwindet aus der Liste, der Text bleibt im Feld
+      entries = entries.filter((e) => e.id !== neu.id); DB.schreiben("entries", entries);
+      $("#diaryStatus").textContent = NICHT_GESPEICHERT;
+      renderEntries();
+      root.LifeSicherheitUI.eintrag(v, $("#diaryPanel"), false);
+      return;
+    }
+    if ($("#diaryText").value.trim() === v) $("#diaryText").value = "";
+    $("#diaryStatus").textContent = "Bleibt nur auf diesem Gerät.";
     entwurfSichern();
     renderEntries();
     root.LifeSicherheitUI.eintrag(v, $("#diaryPanel"));
@@ -231,6 +301,10 @@ window.LifeAppStarten = function () {
     gewachsen(v);
   }
   let bearbeitet = null; // {id, text} – Eintrag, der gerade bearbeitet wird (Entwurf bleibt beim Seitenwechsel erhalten)
+  function bearbeitungGeaendert() {
+    const e = bearbeitet && entries.find((x) => x.id === bearbeitet.id);
+    return !!e && bearbeitet.text !== e.text;
+  }
   function eintragAnsicht(e) {
     const zeit = escapeHtml(DB.zeitAnzeigen(e.created));
     if (bearbeitet && bearbeitet.id === e.id) {
@@ -252,9 +326,13 @@ window.LifeAppStarten = function () {
     $("#sucheStatus").textContent = wort ? (treffer.length === 1 ? "1 Eintrag gefunden" : treffer.length + " Einträge gefunden") : "";
     $("#entries").innerHTML = treffer.length ? treffer.map(eintragAnsicht).join("") : wort ? "" : '<p class="muted">Noch keine Einträge.</p>';
     const feld = $("#editEntryText");
-    if (feld) feld.addEventListener("input", () => { if (bearbeitet) bearbeitet.text = feld.value; });
+    if (feld) feld.addEventListener("input", () => { if (bearbeitet) { bearbeitet.text = feld.value; entwurfSpaeter(); } });
   }
-  function editEntry(id) {
+  async function editEntry(id) {
+    if (bearbeitungGeaendert() && !(await fragen("Du hast einen anderen Eintrag geändert und noch nicht gespeichert. Diese Änderung verwerfen?", { ok: "Verwerfen", abbrechen: "Zurück zur Änderung" }))) {
+      const offen = $("#editEntryText"); if (offen) offen.focus();
+      return;
+    }
     const e = entries.find((x) => x.id === id);
     if (!e) return;
     bearbeitet = { id, text: e.text };
@@ -264,17 +342,27 @@ window.LifeAppStarten = function () {
   }
   function cancelEntryEdit() {
     const id = bearbeitet && bearbeitet.id;
-    bearbeitet = null; renderEntries();
+    bearbeitet = null; entwurfSichern(); renderEntries();
     const knopf = id && $(`[data-action="editEntry"][data-id="${CSS.escape(id)}"]`);
     if (knopf) knopf.focus();
   }
-  function saveEntryEdit(id) {
+  async function saveEntryEdit(id) {
     const e = entries.find((x) => x.id === id), v = ($("#editEntryText") || {}).value;
     if (!e || v === undefined) return;
     const text = v.trim();
     if (!text) { meldung("Ein leerer Eintrag kann nicht gespeichert werden. Wenn du ihn entfernen möchtest, nutze „Löschen“."); return; }
-    if (text !== e.text) { e.text = text; e.updated = new Date().toISOString(); DB.schreiben("entries", entries); }
-    bearbeitet = null; renderEntries();
+    if (text !== e.text) {
+      const vorher = { text: e.text, updated: e.updated };
+      e.text = text; e.updated = new Date().toISOString();
+      if (!(await sicherSchreiben("entries", entries))) {
+        const x = entries.find((y) => y.id === id) || e; // Änderung bleibt im Feld, der Eintrag zeigt weiter den gespeicherten Stand
+        x.text = vorher.text; if (vorher.updated) x.updated = vorher.updated; else delete x.updated;
+        DB.schreiben("entries", entries);
+        meldung(NICHT_GESPEICHERT);
+        return;
+      }
+    }
+    bearbeitet = null; entwurfSichern(); renderEntries();
     meldung("Dein Eintrag ist gespeichert.");
     const element = $(`[data-action="editEntry"][data-id="${CSS.escape(id)}"]`);
     root.LifeSicherheitUI.eintrag(text, element ? element.closest(".entry") : $("#diaryPanel"));
@@ -532,7 +620,7 @@ window.LifeAppStarten = function () {
     return "KW " + Number(w.slice(6)) + " · " + kurz(s.von) + " – " + DB.tagAnzeigen(s.bis);
   }
   let wochenZurueck = 0; // 0 = die letzten sieben Tage, 1 = die sieben davor …
-  const istKrise = (text) => root.LifeSicherheit.pruefen(text).stufe > 0;
+  const istKrise = (text) => !root.LifeSicherheit.unbedenklich(text);
   function renderWoche() {
     const W = root.LifeWoche, z = root.LIFE ? root.LIFE.zustand() : null;
     if (!z) return;
@@ -603,11 +691,15 @@ window.LifeAppStarten = function () {
     if (vorhanden) {
       if (vorhanden.text === text) { $("#weeklyStatus").textContent = "Dein Gedanke ist bereits so gespeichert."; return; }
       if (!wocheBearbeiten && !(await root.LifeDialog.bestaetigen("Für diese Woche hast du schon einen Gedanken gespeichert. Möchtest du ihn durch den neuen Text ersetzen?", { ok: "Ersetzen", gefahr: false }))) return;
-      vorhanden.text = text; vorhanden.updated = new Date().toISOString();
-    } else {
-      weeklyNotes.push({ id: DB.neueId(), week: woche, created: new Date().toISOString(), text });
     }
-    if (!DB.schreiben("weeklyNotes", weeklyNotes)) return;
+    const vorher = weeklyNotes, jetzt = new Date().toISOString();
+    weeklyNotes = vorhanden ? weeklyNotes.map((n) => (n.id === vorhanden.id ? { ...n, text, updated: jetzt } : n)) : [...weeklyNotes, { id: DB.neueId(), week: woche, created: jetzt, text }];
+    if (!(await sicherSchreiben("weeklyNotes", weeklyNotes))) {
+      weeklyNotes = vorher; DB.schreiben("weeklyNotes", weeklyNotes);
+      $("#weeklyStatus").textContent = NICHT_GESPEICHERT;
+      root.LifeSicherheitUI.eintrag(text, $("#weeklyPanel"), false);
+      return;
+    }
     wocheBearbeiten = false;
     $("#weeklyNote").value = ""; $("#weeklyStatus").textContent = "Dein Gedanke ist gespeichert.";
     entwurfSichern();
@@ -628,14 +720,23 @@ window.LifeAppStarten = function () {
     weeklyNotes = weeklyNotes.filter((n) => n.id !== id);
     DB.schreiben("weeklyNotes", weeklyNotes); renderProgress();
   }
-  function saveReflection() {
+  async function saveReflection() {
     const good = $("#reflectionGood").value.trim(), hard = $("#reflectionHard").value.trim(), need = $("#reflectionNeed").value.trim();
     if (!good && !hard && !need) { $("#reflectionStatus").textContent = "Wenn du möchtest, schreib einen Gedanken auf. Alles darf auch leer bleiben."; return; }
-    if (!lizenzErlaubt("rueckblickNeu")) return;
+    if (speichertGerade || !lizenzErlaubt("rueckblickNeu")) return;
     const heute = DB.tag();
     // Mehrere Rückblicke pro Tag sind möglich – nichts wird überschrieben
-    reflections.push({ id: DB.neueId(), day: heute, created: new Date().toISOString(), good, hard, need });
-    if (!DB.schreiben("reflections", reflections)) return;
+    const neu = { id: DB.neueId(), day: heute, created: new Date().toISOString(), good, hard, need };
+    speichertGerade = true;
+    reflections.push(neu);
+    const ok = await sicherSchreiben("reflections", reflections);
+    speichertGerade = false;
+    if (!ok) {
+      reflections = reflections.filter((r) => r.id !== neu.id); DB.schreiben("reflections", reflections);
+      $("#reflectionStatus").textContent = NICHT_GESPEICHERT;
+      root.LifeSicherheitUI.eintrag([good, hard, need].join(" | "), $("#reflectionPanel"), false);
+      return;
+    }
     $("#reflectionGood").value = ""; $("#reflectionHard").value = ""; $("#reflectionNeed").value = "";
     entwurfSichern();
     $("#reflectionStatus").textContent = "Dein Rückblick ist gespeichert. Danke, dass du dir diesen Moment genommen hast.";
@@ -663,7 +764,7 @@ window.LifeAppStarten = function () {
     einladungAndere: () => { einladungNr++; einladungZeigen(); },
     momentTippen: (b) => momentTippen(b.dataset.art), momentAusblenden: (b) => momentAusblenden(b.dataset.id), momenteEinblenden,
     wocheZurueck: () => wocheBlaettern(1), wocheVor: () => wocheBlaettern(-1),
-    toggleBreath, saveWeeklyNote, deleteWeeklyNote: (b) => deleteWeeklyNote(b.dataset.id),
+    speichernNachholen, toggleBreath, saveWeeklyNote, deleteWeeklyNote: (b) => deleteWeeklyNote(b.dataset.id),
     deleteReflection: (b) => deleteReflection(b.dataset.id)
   };
   document.addEventListener("click", (e) => {
@@ -729,6 +830,7 @@ window.LifeAppStarten = function () {
 
   /* ================= Start ================= */
   function start() {
+    verlaufEinrichten();
     schritteTagPruefen();
     setBreathType("ruhig");
     enterSendet("#chatInput", sendChat);

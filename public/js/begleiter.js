@@ -77,6 +77,7 @@
 
   /* ================= Absichten ================= */
   const ABSICHTEN = [
+    ["hilftNicht", /\b((hilft|bringt|nuetzt) (mir )?(\w+ ){0,2}(nicht|nichts|auch nicht)|(hat|haben) (mir )?(\w+ )?nicht(s)? geholfen|du (verstehst|kapierst|raffst) (mich |es |das )?(\w+ )?(nicht|gar nichts|nichts)|(fuehle mich|ich werde) (\w+ ){0,3}nicht verstanden|du bist (\w+ )?keine hilfe|du hoerst (mir )?(\w+ )?nicht zu|das passt (\w+ )?nicht|bloede antwort|dumme antwort)\b/],
     ["transparenz", /\b(bist du (ein |eine )?(mensch|echt|real|ki|roboter|bot|computer|maschine|programm)|wer bist du|was bist du|redest du mit mir|liest das jemand)\b/],
     ["faehigkeit", /\b(was kannst du|kannst du mir helfen|wie kannst du (mir )?helfen|hilfst du mir|was machst du hier)\b/],
     ["zuhoeren", /\b(einfach nur zuhoeren|nur zuhoeren|keine tipps|keinen rat|keine ratschlaege|nicht beraten|hoer (mir )?(einfach )?zu)\b/],
@@ -95,6 +96,11 @@
   const ZUSTIMMUNG = /^ (ja|jaa+|jo|genau|stimmt|richtig|eher ja|ja genau|ja schon|kann sein|vielleicht|irgendwie schon|ein bisschen|schon|ok|okay)( [a-z]+){0,4} $/;
   const NEIN = /^ (nein|nee|noe|ne|eher nicht|lieber nicht|nicht wirklich|gar nicht|auf keinen fall)( [a-z]+){0,3} $/;
   const UNKLAR = /\b(weiss (ich )?nicht|keine ahnung|weiss nicht|keinen plan|kann ich nicht sagen|schwer zu sagen)\b/;
+
+  /** Jemand ist gestorben (ein Mensch oder ein Tier, kein Akku) */
+  const TRAUERFALL = /\b((ist|sind|war|wurde) (\w+ ){0,6}(gestorben|verstorben|beerdigt|eingeschlaefert)|(gestorben|verstorben|beerdigt|eingeschlaefert) (ist|sind|wurde)|beerdigung|trauerfeier|todesfall)\b|\b(mann|frau|mutter|vater|mama|papa|oma|opa|bruder|schwester|sohn|tochter|kind|baby|freund|freundin|hund|katze|partner|partnerin) (\w+ )?ist (\w+ ){0,3}tot\b/;
+  /** Kein Thema erkannt, aber der Satz klingt belastet */
+  const BELASTET = /\b(nicht|nichts|kein\w*|nie|niemals|niemand\w*|schlimm\w*|furchtbar\w*|schrecklich\w*|grausam\w*|weh|schmerz\w*|leer|leere|hass\w*|kaputt|zerbroch\w*|verlass\w*|verlor\w*|hilfe|schrei\w*|dunkel\w*|egal|muede|satt|genug|aufgeb\w*|ertrag\w*|aushalt\w*|leid|quael\w*|qual|schwer\w*|verzweif\w*|schluss|ende|trink\w*|alkohol|drogen|blut\w*)\b/;
 
   function absichtErkennen(text) {
     const n = normalisieren(text);
@@ -125,7 +131,7 @@
     let gemerkt = {};          // Pool-Schlüssel → Set der benutzten Stellen
     let letzteAntwort = "";
     let modus = "open";        // "open" | "listen" | "step"
-    let thema = null, tiefe = 0, angeboten = {}, nameGenannt = false, antworten = 0, ohneFrage = 0;
+    let thema = null, tiefe = 0, angeboten = {}, nameGenannt = false, antworten = 0, ohneFrage = 0, trauer = false;
 
     /** Wählt einen Satz aus einem Vorrat, der in diesem Gespräch noch nicht vorkam. */
     function waehle(schluessel, liste) {
@@ -199,6 +205,11 @@
       const erkannt = themaErkennen(text);
       woerterZahl = normalisieren(text).trim().split(" ").length;
 
+      if (absicht === "hilftNicht") return fertig({ text: waehle("hilftNicht", a.hilftNicht), angebot: texte.hilfeAngebot });
+      if (!trauer && TRAUERFALL.test(normalisieren(text))) {
+        trauer = true; thema = "Traurigkeit"; tiefe = Math.max(tiefe, 1);
+        return fertig({ text: waehle("trauerfall", a.trauerfall), thema });
+      }
       if (absicht === "transparenz") return fertig({ text: a.transparenz });
       if (absicht === "faehigkeit") return fertig({ text: a.faehigkeit, angebot: texte.hilfeAngebot });
       if (absicht === "zuhoeren") { modus = "listen"; return fertig({ text: a.modusZuhoeren, modus }); }
@@ -239,6 +250,7 @@
       if (thema && (absicht === "zustimmung" || normalisieren(text).trim().split(" ").length >= 4)) return themaAntwort(thema, profil);
       if (modus === "listen") return fertig({ text: waehle("zuhoeren", a.zuhoeren) });
       if (modus === "step") return fertig({ text: waehle("schritt", a.schritt) });
+      if (BELASTET.test(normalisieren(text))) return fertig({ text: waehle("vorsichtig", a.vorsichtig), angebot: texte.hilfeAngebot });
       return fertig({ text: waehle("offen", a.offen) });
     }
 
@@ -254,7 +266,7 @@
 
     function modusSetzen(m) { modus = m === "listen" || m === "step" ? m : "open"; return modus; }
     function zuruecksetzen() {
-      gemerkt = {}; letzteAntwort = ""; modus = "open"; thema = null; tiefe = 0; angeboten = {}; nameGenannt = false; antworten = 0; ohneFrage = 0;
+      gemerkt = {}; letzteAntwort = ""; modus = "open"; thema = null; tiefe = 0; angeboten = {}; nameGenannt = false; antworten = 0; ohneFrage = 0; trauer = false;
     }
     /** Erster Satz im Gespräch. abschnitt: "morgen" | "tag" | "abend" | "nacht" */
     function ankommen(abschnitt) { return waehle("ankommen." + abschnitt, texte.allgemein.ankommen[abschnitt] || texte.allgemein.ankommen.tag); }
@@ -264,7 +276,7 @@
     };
   }
 
-  const api = { erstellen, themaErkennen, absichtErkennen, normalisieren, nameBereinigen, version: "2.0.0" };
+  const api = { erstellen, themaErkennen, absichtErkennen, normalisieren, nameBereinigen, version: "2.0.1" };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.LifeBegleiter = api;
 })(typeof window !== "undefined" ? window : globalThis);

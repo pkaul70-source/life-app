@@ -98,9 +98,18 @@
     function faellig() { if (root.LifeRuheraum && root.LifeRuheraum.offen()) { sperreFaellig = true; return; } jetztSperren(); }
     document.addEventListener("life:ruheraum-zu", () => { if (sperreFaellig) jetztSperren(); });
   }
+  let sperrFrage = false;
   async function jetztSperren() {
     if (root.LIFE) root.LIFE.entwurfSichern(); // angefangene Texte überstehen die Sperre
-    await S().sperren();
+    if (!(await S().sperren())) {
+      // Speichern ist gestört: nicht stillschweigend etwas verlieren, sondern fragen
+      if (sperrFrage) return;
+      sperrFrage = true;
+      const ja = await root.LifeDialog.bestaetigen("LIFE konnte die letzten Änderungen nicht speichern. Wenn du jetzt sperrst, gehen sie verloren.", { ok: "Trotzdem sperren", abbrechen: "Offen lassen" });
+      sperrFrage = false;
+      if (!ja) return;
+      await S().sperren(true);
+    }
     root.location.reload();
   }
 

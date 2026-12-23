@@ -7,7 +7,7 @@
  */
 (function (root) {
   "use strict";
-  const VERSION = "2.0.0";
+  const VERSION = "2.0.1";
   const $ = (s) => document.querySelector(s);
   let installAngebot = null, registrierung = null, neuLaden = false;
 

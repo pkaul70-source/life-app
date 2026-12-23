@@ -18,9 +18,13 @@
   // Verneinung, Einschränkung, Wunschform, Vergangenes oder Belastendes: Satz lieber nicht zeigen
   const LIEBER_NICHT = /\b(nicht|nichts|kein\w*|nie|niemals|niemand\w*|kaum|ohne|aber|leider|obwohl|trotzdem|haette\w*|waere\w*|wuerde\w*|koennte\w*|wuensch\w*|sollte\w*|muesste\w*|frueher|damals|frueheren|ehemal\w*|schade|vermiss\w*|traurig\w*|allein|einsam\w*|schmerz\w*|angst|tot|tod|gestorben|verstorben\w*|beerdigung|trauer\w*|streit\w*|wein\w*|geweint|traenen|hass\w*|schlimm\w*|schrecklich\w*|schwer\w*|krank\w*|verlor\w*|verlust|enttaeusch\w*|neid\w*|wenig|wenigstens|endlich|vorbei|letztes mal|na schoen|ganz schoen|schoen und gut|schoen ger\w*|wenn|ob|angeblich|unglueckl?ich\w*|unzufrieden\w*|alle anderen|wann)\b/;
 
+  // Klingt ein Eintrag nach Abschied, wird nichts daraus zitiert, auch wenn einzelne Sätze dankbar klingen
+  const ABSCHIED = /\b(abschied\w*|verabschied\w*|lebt? wohl|letzte worte|letzten worte|danke fuer alles|verzeih\w*|vergebt mir|(zeit|jahre|leben) mit euch|passt auf euch auf|macht es gut|macht s gut|kuemmert euch|nach mir|testament|ein letztes mal|zum letzten mal)\b/;
+  const klingtNachAbschied = (t) => ABSCHIED.test(normal(t));
+
   /** Eindeutig positive Sätze aus einem Tagebucheintrag. krise(text) → true, wenn der Eintrag nicht zitiert werden darf. */
   function schoeneSaetze(text, krise) {
-    if (krise && krise(text)) return [];
+    if ((krise && krise(text)) || klingtNachAbschied(text)) return [];
     return String(text || "").replace(/([.!?…])\s+/g, "$1\n").split(/\n+/).map((x) => x.trim())
       .filter((x) => x.length >= 12 && x.length <= 180 && !x.includes("?"))
       .filter((x) => { const n = normal(x); return POSITIV.test(n) && !LIEBER_NICHT.test(n); });
@@ -65,7 +69,8 @@
     const schritte = liste(z.schritteErledigt).filter((s) => drin(s.day));
 
     const momente = [];
-    refs.filter((r) => r.good && !(o.krise && o.krise(r.good))).forEach((r) => momente.push({ id: "r:" + r.id, tag: r.day, text: r.good, quelle: "Aus deinem Tagesrückblick" }));
+    // Der ganze Rückblick zählt: Steht unter „schwer“ oder „brauche ich“ ein Warnzeichen, wird auch der schöne Teil nicht gezeigt
+    refs.filter((r) => { const ganz = [r.good, r.hard, r.need].filter(Boolean).join(" | "); return r.good && !(o.krise && o.krise(ganz)) && !klingtNachAbschied(ganz); }).forEach((r) => momente.push({ id: "r:" + r.id, tag: r.day, text: r.good, quelle: "Aus deinem Tagesrückblick" }));
     eintraege.forEach(([e, t]) => schoeneSaetze(e.text, o.krise).slice(0, 2).forEach((satz, i) => momente.push({ id: "e:" + e.id + ":" + i, tag: t, text: satz, quelle: "Aus deinem Tagebuch" })));
     const sichtbar = momente.filter((m) => !weg.has(m.id)).sort((a, b) => a.tag.localeCompare(b.tag));
 

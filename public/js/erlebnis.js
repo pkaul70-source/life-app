@@ -71,7 +71,7 @@
   /* ================= Ein guter Moment von dir ================= */
   let zuletztGezeigt = "";
   function erinnerung(weiter) {
-    const heute = S().tag(), alle = root.LIFE.zustand().reflections.filter((r) => r.good && r.day < heute && root.LifeSicherheit.pruefen(r.good).stufe === 0);
+    const heute = S().tag(), alle = root.LIFE.zustand().reflections.filter((r) => r.good && r.day < heute && root.LifeSicherheit.unbedenklich([r.good, r.hard, r.need].join(" | ")));
     $("#erinnerungPanel").classList.toggle("hidden", !alle.length);
     if (!alle.length) return;
     // Über den Tag bleibt derselbe Moment stehen; „Einen anderen zeigen“ wählt neu.
@@ -176,11 +176,8 @@
     const feld = $("#loslassenText"), status = $("#loslassenStatus"), text = feld.value.trim();
     if (!text || loslassenLaeuft) { if (!text) { status.textContent = "Schreib einen Gedanken hinein, wenn du möchtest."; feld.focus(); } return; }
     // Die Sicherheitsprüfung kommt auch hier zuerst: Bei Hinweisen auf eine Krise löst sich nichts einfach in Luft auf.
-    root.LifeSicherheitUI.eintrag(text, $("#loslassenPanel"));
-    // Der Hinweis stammt vom Tagebuch und beginnt mit „… ist gespeichert“. Hier wird aber nichts gespeichert.
-    const hinweis = $(".safety-notice[data-for='loslassenPanel'] p");
-    if (hinweis) hinweis.textContent = hinweis.textContent.replace(/^[^.]*gespeichert[^.]*\.\s*/, "");
-    if (root.LifeSicherheit.pruefen(text).stufe > 0) { status.textContent = "Dein Text steht noch hier. Bitte schau dir den Hinweis darunter an."; return; }
+    root.LifeSicherheitUI.eintrag(text, $("#loslassenPanel"), false); // hier wird nichts gespeichert
+    if (!root.LifeSicherheit.unbedenklich(text)) { status.textContent = "Dein Text steht noch hier. Bitte schau dir den Hinweis darunter an."; return; }
     loslassenLaeuft = true; status.textContent = "";
     const punkte = ruhig() ? [] : textpunkte(feld);
     feld.value = "";
@@ -197,7 +194,7 @@
 
   /** Kurze Rückmeldung nach dem Speichern – nicht, wenn gerade ein Sicherheitshinweis erscheint. */
   function gewachsen(text) {
-    if (root.LifeSicherheit.pruefen(text).stufe > 0) return;
+    if (!root.LifeSicherheit.unbedenklich(text)) return;
     root.LifeDialog.meldung("Gespeichert. In deinem Garten ist etwas gewachsen.");
   }
 
@@ -220,9 +217,9 @@
     if (kopfSzene) kopfSzene.start(); else $("#kopfBild").classList.add("hidden");
     // Direkteinstieg über die App-Verknüpfungen (langes Drücken auf das App-Symbol)
     const ziel = location.hash.slice(1);
+    if (ziel) history.replaceState(history.state, "", location.pathname + location.search); // zuerst, damit „Zurück“ nicht wieder hierher springt
     if (ziel === "ruheraum") { root.showPage("calm"); root.LifeRuheraum.oeffnen(); }
     else if (["diary", "progress", "steps"].includes(ziel)) root.showPage(ziel);
-    if (ziel) history.replaceState(null, "", location.pathname + location.search);
   }
   if (root.matchMedia) ["(prefers-color-scheme: dark)", "(prefers-reduced-motion: reduce)"].forEach((f) => { const m = root.matchMedia(f); if (m.addEventListener) m.addEventListener("change", darstellung); });
   root.LifeErlebnis = { start, darstellung, ruhig, gewachsen, teilchen, _kopf: () => kopfSzene };

@@ -524,9 +524,29 @@
       "Erzähl gern weiter. Was ist danach passiert?",
       "Wie war das für dich?",
       "Und was davon klingt jetzt noch in dir nach?",
-      "Schön, dass du mich ein Stück mitnimmst. Was gehört noch dazu?",
+      "Danke, dass du mich ein Stück mitnimmst. Was gehört noch dazu?",
       "War das eher etwas Leichtes oder etwas, das dich beschäftigt?",
       "Gibt es an dieser Sache etwas, das du gern anders hättest?"
+    ],
+    // Kein Thema erkannt, aber der Satz klingt belastet: ehrlich sagen, dass ein Programm nicht alles versteht (seit 2.0.1)
+    vorsichtig: [
+      "Ich bin nur ein Programm und verstehe nicht jeden Satz richtig. Ich möchte nichts Wichtiges überlesen. Magst du es mir mit anderen Worten sagen?",
+      "Das klingt nicht leicht, und ich bin nicht sicher, ob ich es richtig erfasse. Was davon wiegt gerade am meisten?",
+      "Hier stoße ich als Programm an eine Grenze: Ich lese deine Worte, aber ich verstehe sie vielleicht nicht ganz. Wenn es sehr schwer ist, kann ein Mensch besser zuhören als ich.",
+      "Ich möchte darauf keine vorschnelle Antwort geben. Magst du mir sagen, wie es dir damit gerade geht?",
+      "Danke, dass du das schreibst. Falls ich an dir vorbeirede, sag es ruhig. Und wenn du lieber mit einem Menschen sprechen möchtest, findest du unter „Hilfe“ Nummern."
+    ],
+    // „Das hilft mir nicht“, „du verstehst mich nicht“
+    hilftNicht: [
+      "Danke, dass du das so ehrlich sagst. Ich bin ein einfaches Programm und treffe nicht immer das Richtige. Ein Mensch kann dir wahrscheinlich besser zuhören. Wenn du magst, findest du unter „Hilfe“ Nummern.",
+      "Das kann gut sein. Ich habe nur vorbereitete Sätze, und deine Lage ist sicher größer als sie. Möchtest du mir sagen, was du gerade gebraucht hättest?",
+      "Es tut mir leid, dass das nicht gepasst hat. Du musst es nicht noch einmal erklären. Gibt es einen Menschen, mit dem du darüber sprechen möchtest?"
+    ],
+    // Jemand ist gestorben
+    trauerfall: [
+      "Das tut mir sehr leid. Es braucht hier keine passenden Worte. Wenn du magst, erzähl mir von diesem Verlust.",
+      "Mein Beileid. So ein Abschied braucht seine eigene Zeit, und niemand darf dir vorgeben, wie lange. Was ist dir gerade am nächsten?",
+      "Das ist ein schwerer Verlust. Trauer kann laut sein oder ganz still, beides ist richtig. Möchtest du etwas davon erzählen?"
     ],
     zuhoeren: [
       "Ich bin da und lasse dir Raum. Du musst nichts ordnen oder schön formulieren. Was möchtest du noch loswerden?",

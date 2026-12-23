@@ -14,7 +14,7 @@
  *   tasks [{id, text, done}] · tasksTag "JJJJ-MM-TT" (Tag, an dem die Haken gesetzt wurden) · favoriteQuotes [string] · profile {name, supportStyle, helpful, notes}
  * Seit 2.0 zusätzlich (ältere Versionen ignorieren diese Bereiche, nichts Vorhandenes ändert sich):
  *   momente [{id, day, created, art, text}] · schritteErledigt [{id, day, text}] · ausgeblendet [string] (Kennungen im Wochenrückblick)
- *   entwurf {diary, good, hard, need, weekly} (angefangene, noch nicht gespeicherte Texte)
+ *   entwurf {diary, good, hard, need, weekly, edit {id, text}} (angefangene, noch nicht gespeicherte Texte; edit = geänderter Eintrag, seit 2.0.1)
  *
  * Mehrere Fenster (seit 2.0): Jeder Bereich hat in „_meta.stand“ eine laufende Nummer. Hat ein anderes Fenster
  * inzwischen geschrieben, werden beide Stände zusammengeführt statt überschrieben. „_meta.epoche“ wechselt, sobald
@@ -335,18 +335,43 @@
     });
     return warteschlange;
   }
+  // Bereiche, deren letzter Stand noch nicht auf dem Gerät liegt (seit 2.0.1)
+  const ungespeichert = new Set();
+  let entlassen = false; // true = bewusst verlassen, keine Rückfrage des Browsers mehr
+  const speicherMelden = () => { if (root.document) root.document.dispatchEvent(new CustomEvent("life:speicher", { detail: [...ungespeichert] })); };
+  function bereichEinreihen(k) {
+    return einreihen(async () => {
+      try { await bereichSpeichern(k); } catch (e) { ungespeichert.add(k); speicherMelden(); throw e; }
+      if (ungespeichert.delete(k)) speicherMelden();
+    });
+  }
+  /** true, sobald der Bereich wirklich auf dem Gerät liegt; false, wenn das Speichern nicht geklappt hat. */
+  async function gespeichert(k) {
+    if (modus === "fluechtig") return true;
+    if (modus !== "offen") return false;
+    await fertig();
+    return !ungespeichert.has(k);
+  }
+  /** Versucht alles noch einmal, was nicht gespeichert werden konnte. */
+  async function nachholen() {
+    if (modus === "offen") [...ungespeichert].forEach(bereichEinreihen);
+    await fertig();
+    return ungespeichert.size === 0;
+  }
+  if (root.addEventListener) root.addEventListener("beforeunload", (e) => { if (ungespeichert.size && !entlassen) { e.preventDefault(); e.returnValue = ""; } });
+
   function schreiben(k, wert) {
     if (modus === "gesperrt" || modus === "init") return false;
     const v = kopie(wert);
     cache.set(k, v);
     if (modus === "fluechtig") return true;
-    einreihen(() => bereichSpeichern(k));
+    bereichEinreihen(k);
     return true;
   }
   function entfernen(k) {
     if (modus === "gesperrt" || modus === "init") return;
     cache.delete(k);
-    if (modus !== "fluechtig") einreihen(() => bereichSpeichern(k));
+    if (modus !== "fluechtig") bereichEinreihen(k);
   }
   /** Wartet, bis alle Änderungen auf dem Gerät gespeichert sind. */
   function fertig() { return warteschlange; }
@@ -382,6 +407,7 @@
       basis.clear();
       alles.forEach((v, k) => basis.set(k, JSON.stringify(v)));
       if (inhalt) { cache.clear(); alles.forEach((v, k) => cache.set(k, kopie(v))); }
+      if (ungespeichert.size) { ungespeichert.clear(); speicherMelden(); } // hier wurde alles geschrieben
       anAndereFenster();
       return;
     }
@@ -415,11 +441,15 @@
     });
     return true;
   }
-  async function sperren() {
+  /** @returns {Promise<boolean>} false = nicht gesperrt, weil sonst Ungespeichertes verloren ginge (trotzdem = true sperrt auch dann) */
+  async function sperren(trotzdem) {
     await fertig();
+    if (ungespeichert.size && !(await nachholen()) && !trotzdem) return false;
+    entlassen = true;
     schluessel = null;
     cache.clear(); basis.clear();
     modus = meta && meta.verschluesselt ? "gesperrt" : modus;
+    return true;
   }
 
   /* ================= Einstellungen ================= */
@@ -514,6 +544,8 @@
     if (d.entwurf && typeof d.entwurf === "object") {
       sauber.entwurf = {};
       ["diary", "good", "hard", "need", "weekly"].forEach((k) => { if (typeof d.entwurf[k] === "string" && d.entwurf[k]) sauber.entwurf[k] = d.entwurf[k]; });
+      const b = d.entwurf.edit;
+      if (b && typeof b === "object" && typeof b.id === "string" && typeof b.text === "string") sauber.entwurf.edit = { id: b.id, text: b.text };
     }
     if (typeof d.tasksTag === "string" && /^\d{4}-\d{2}-\d{2}$/.test(d.tasksTag)) sauber.tasksTag = d.tasksTag;
     if (d.tasks) sauber.tasks = liste(d.tasks).filter((t) => t && typeof t.text === "string").map((t) => ({ id: String(t.id || neueId()), text: t.text, done: !!t.done }));
@@ -537,7 +569,7 @@
   /* ================= Alles löschen ================= */
   async function allesLoeschen() {
     try { await fertig(); } catch (e) { /* trotzdem löschen */ }
-    modus = "geloescht";
+    modus = "geloescht"; entlassen = true;
     cache.clear(); basis.clear(); schluessel = null; meta = null;
     if (db) { db.close(); db = null; }
     localStorageLeeren();
@@ -583,7 +615,7 @@
   }
 
   root.LifeSpeicher = {
-    init, entsperren, sperren, lesen, schreiben, entfernen, fertig, status, abgleichen, zusammenfuehren,
+    init, entsperren, sperren, lesen, schreiben, entfernen, fertig, gespeichert, nachholen, status, abgleichen, zusammenfuehren,
     migrieren: () => uebernahme,
     codeFestlegen, codeAendern, codeEntfernen, einstellung, einstellungSetzen,
     sicherungLesbar, sicherungVerschluesselt, sicherungErkennen, sicherungEntschluesseln, wiederherstellen, anzahl,

@@ -289,3 +289,9 @@ html.ruhig .atem-buehne .breath.go{background:#fff0c9}
 html.ruhig :is(.ruhe-foto,.ruhe-reise.da){animation:none!important}
 @media(prefers-reduced-motion:reduce){.atem-buehne .breath,.atem-buehne .breath.go{transform:none}.atem-buehne .breath.go{background:#fff0c9}.ruhe-foto,.ruhe-reise.da{animation:none!important}}
 @media(forced-colors:active){.ico{stroke:CanvasText}.mood.selected,.little-moment.an{outline:3px solid Highlight}}
+
+/* Hinweis, solange LIFE nicht speichern kann (2.0.1) */
+.speicher-warnung{position:sticky;bottom:0;z-index:70;background:#fbf0e6;color:#3a2f26;border-top:3px solid #8c5148;padding:14px 18px calc(14px + env(safe-area-inset-bottom))}
+.speicher-warnung p{margin:0 0 10px}
+@media(max-width:760px){.speicher-warnung{bottom:calc(66px + env(safe-area-inset-bottom))}}
+html[data-thema=dunkel] .speicher-warnung{background:#38291f;color:#f3e6d8;border-color:#c98a7c}
