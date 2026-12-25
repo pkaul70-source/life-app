@@ -10,7 +10,6 @@
   const S = () => root.LifeSpeicher;
   const D = () => root.LifeDialog;
   const $ = (s) => document.querySelector(s);
-  const MIN_CODE = 6;
   let fehlversuche = 0;
   let sperreBis = 0;
 
@@ -25,11 +24,9 @@
     return e;
   }
 
-  function codeHinweis(code) {
-    if (/^\d+$/.test(code) && code.length < 8) return "Ein reiner Zahlencode ist leicht zu merken, aber auch leichter zu erraten. Ein längerer Code oder ein kurzer Satz schützt deutlich besser.";
-    if (code.length < 10) return "Tipp: Ein kurzer Satz, den nur du kennst, schützt besser als ein kurzes Wort.";
-    return "";
-  }
+  // Regeln für neue Codes und Sicherungspasswörter stehen in krypto.js. Beim Entsperren und Öffnen gelten sie nicht: Ältere, kürzere Codes bleiben gültig.
+  const neuerCode = (code) => root.LifeKrypto.codeSchwaeche(code);
+  const CODE_REGEL = "Mindestens " + root.LifeKrypto.MIN_CODE + " Zeichen, nicht nur Zahlen. Am besten ist ein kurzer Satz, den nur du kennst.";
 
   const zahl = (n, eins, mehr) => n + " " + (n === 1 ? eins : mehr);
 
@@ -134,7 +131,7 @@
       cb.appendChild(el("p", { class: "notice", text: "Dein Browser stellt in dieser Umgebung keine Verschlüsselung bereit. Öffne LIFE über die installierte App oder die Internetadresse (https), um einen Code festzulegen." }));
     } else if (!st.verschluesselt) {
       cb.append(
-        el("p", { text: "Mit einem persönlichen Code werden alle deine Einträge verschlüsselt gespeichert. Ohne den Code kann niemand sie lesen – auch nicht, wer Zugriff auf dein Gerät oder deinen Browser hat." }),
+        el("p", { text: "Mit einem persönlichen Code werden alle deine Einträge verschlüsselt gespeichert. Wer an dein Gerät oder deinen Browser kommt, braucht dann deinen Code, um sie zu lesen. Je länger und ungewöhnlicher er ist, desto besser schützt er." }),
         el("div", { class: "notice" }, el("b", { text: "Wichtig: " }), "Den Code kennt nur du. Er wird nirgends gespeichert und kann nicht zurückgesetzt werden. Wenn du ihn vergisst, sind deine Daten nicht mehr lesbar. Speichere deshalb ab und zu eine Sicherung."),
         el("button", { class: "mt12", "data-priv": "codeFestlegen", text: "Persönlichen Code festlegen" }));
     } else {
@@ -168,10 +165,9 @@
 
   /* ================= Aktionen ================= */
   async function codeFestlegen() {
-    const code = await D().passwort({ titel: "Persönlichen Code festlegen", text: "Mindestens " + MIN_CODE + " Zeichen. Wähle etwas, das du dir gut merken kannst – es gibt keine Möglichkeit, den Code zurückzusetzen.", wiederholen: true, ok: "Code festlegen", min: MIN_CODE });
+    const code = await D().passwort({ titel: "Persönlichen Code festlegen", text: CODE_REGEL + " Wähle etwas, das du dir gut merken kannst – es gibt keine Möglichkeit, den Code zurückzusetzen.", wiederholen: true, ok: "Code festlegen", pruefen: neuerCode });
     if (!code) return;
-    const tipp = codeHinweis(code);
-    const ok = await D().bestaetigen((tipp ? tipp + "\n\n" : "") + "Ich habe verstanden: Ohne diesen Code kann ich meine Daten nicht mehr öffnen – auch der Anbieter kann sie nicht wiederherstellen.", { ok: "Verstanden, verschlüsseln", gefahr: false });
+    const ok = await D().bestaetigen("Ich habe verstanden: Ohne diesen Code kann ich meine Daten nicht mehr öffnen – auch der Anbieter kann sie nicht wiederherstellen.", { ok: "Verstanden, verschlüsseln", gefahr: false });
     if (!ok) return;
     D().meldung("Deine Daten werden verschlüsselt …");
     try {
@@ -185,7 +181,7 @@
   async function codeAendern() {
     const alt = await D().passwort({ titel: "Code ändern", text: "Bitte gib zuerst deinen bisherigen Code ein.", ok: "Weiter", min: 1 });
     if (!alt) return;
-    const neu = await D().passwort({ titel: "Neuer Code", text: "Mindestens " + MIN_CODE + " Zeichen.", wiederholen: true, ok: "Code ändern", min: MIN_CODE });
+    const neu = await D().passwort({ titel: "Neuer Code", text: CODE_REGEL, wiederholen: true, ok: "Code ändern", pruefen: neuerCode });
     if (!neu) return;
     try {
       const ok = await S().codeAendern(alt, neu);
@@ -205,7 +201,7 @@
     seiteAufbauen();
   }
   async function sicherungVerschluesselt() {
-    const pw = await D().passwort({ titel: "Verschlüsselte Sicherung", text: "Lege ein Passwort für die Sicherungsdatei fest (mindestens " + MIN_CODE + " Zeichen). Es kann dein persönlicher Code sein. Ohne dieses Passwort lässt sich die Sicherung nicht öffnen.", wiederholen: true, ok: "Sicherung speichern", min: MIN_CODE });
+    const pw = await D().passwort({ titel: "Verschlüsselte Sicherung", text: "Lege ein Passwort für die Sicherungsdatei fest. " + CODE_REGEL + " Es kann dein persönlicher Code sein, wenn er dazu passt. Ohne dieses Passwort lässt sich die Sicherung nicht öffnen.", wiederholen: true, ok: "Sicherung speichern", pruefen: neuerCode });
     if (!pw) return;
     try {
       herunterladen(await S().sicherungVerschluesselt(pw), "life-sicherung-" + heute() + "-verschluesselt.json");

@@ -52,9 +52,21 @@
     return JSON.parse(dec.decode(klar));
   }
 
+  /* Regeln für neue Codes und Sicherungspasswörter (seit 2.0.2). Wer die gespeicherten Daten kopiert, kann Codes ohne Wartezeit
+   * durchprobieren; kurze Codes und reine Zahlen (auch ein Datum) sind dann schnell gefunden. Vorhandene Codes gelten weiter. */
+  const MIN_CODE = 10;
+  /** Prüft einen NEUEN Code. Ergebnis: "" = in Ordnung, sonst ein Hinweis für die Person. */
+  function codeSchwaeche(code) {
+    const c = String(code == null ? "" : code).normalize("NFC");
+    if (c.trim().length < MIN_CODE) return "Bitte mindestens " + MIN_CODE + " Zeichen eingeben. Am einfachsten ist ein kurzer Satz.";
+    if (!/\p{L}/u.test(c)) return "Bitte nimm auch Buchstaben dazu. Reine Zahlen, auch ein Datum, sind zu leicht zu erraten.";
+    if (new Set(c.toLowerCase().replace(/\s/g, "")).size < 5) return "Bitte nimm mehr verschiedene Zeichen. Am einfachsten ist ein kurzer Satz.";
+    return "";
+  }
+
   function neuesSalz() { return zuB64(zufall(16)); }
 
-  const api = { verfuegbar, schluesselAusCode, verschluesseln, entschluesseln, neuesSalz, zuB64, ausB64, ITERATIONEN };
+  const api = { verfuegbar, schluesselAusCode, verschluesseln, entschluesseln, neuesSalz, zuB64, ausB64, codeSchwaeche, ITERATIONEN, MIN_CODE };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.LifeKrypto = api;
 })(typeof window !== "undefined" ? window : globalThis);

@@ -80,6 +80,8 @@
       d.addEventListener("close", () => beenden(null));
       f.addEventListener("submit", (e) => {
         e.preventDefault();
+        const einwand = opt.pruefen ? opt.pruefen(eins.value) : ""; // Regeln für neue Codes (krypto.js)
+        if (einwand) { status.textContent = einwand; eins.focus(); return; }
         if (eins.value.length < opt.min) { status.textContent = "Bitte mindestens " + opt.min + " Zeichen eingeben."; eins.focus(); return; }
         if (zwei && zwei.value !== eins.value) { status.textContent = "Die beiden Eingaben stimmen nicht überein."; zwei.focus(); return; }
         beenden(eins.value);
